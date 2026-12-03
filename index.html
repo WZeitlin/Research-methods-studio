@@ -1,0 +1,2086 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Research Methods Studio</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,'Times New Roman',serif;background:#eaf0f3;color:#24323a;font-size:16px;min-height:100vh;display:flex;flex-direction:column}
+
+/* ---- Header & nav ---- */
+.app-header{background:#0b4c50;color:#eaf6f5;padding:28px 26px;display:flex;align-items:baseline;gap:16px;flex-wrap:wrap}
+.app-header h1{font-size:38px;font-weight:500;letter-spacing:.3px}
+.app-header .sub{font-size:23px;color:#8fb6b3}
+.nav{background:#0d7377;display:flex;flex-wrap:wrap;align-items:stretch;border-bottom:2px solid #0b4c50}
+.nav button{background:none;border:none;color:#a9cbc8;padding:14px 17px;font-family:inherit;font-size:15px;cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-2px;transition:all .15s;border-radius:0}
+.nav button.active{color:#fff;border-bottom-color:#e0a23a;background:rgba(255,255,255,.07)}
+.nav button:hover:not(.active){color:#dff0ee;background:none}
+.navsep{width:1px;margin:10px 6px;background:rgba(255,255,255,.22);flex-shrink:0}
+
+.main{width:100%;max-width:1160px;margin:0 auto;padding:22px 16px;flex:1 0 auto}
+.page{display:none}.page.active{display:block}
+h2{font-size:30px;font-weight:500;color:#0b4c50;letter-spacing:.3px;margin-bottom:4px}
+.subtitle{font-size:16px;color:#5c6a72;margin-bottom:16px;line-height:1.55}
+
+/* ---- Panels ---- */
+.panel{background:#fff;border:0.5px solid #d3dde1;border-radius:9px;margin-bottom:16px}
+.ph{background:#e6eef1;border-radius:8px 8px 0 0;padding:11px 16px;border-bottom:0.5px solid #d3dde1;font-size:14px;font-weight:500;color:#0d7377;text-transform:uppercase;letter-spacing:.5px}
+.pb{padding:16px}
+.card{background:#fff;border:0.5px solid #d3dde1;border-radius:9px;padding:16px;margin-bottom:16px}
+.card h3{font-size:13px;font-weight:500;color:#0d7377;margin-bottom:10px;padding-bottom:5px;border-bottom:0.5px solid #d3dde1;text-transform:uppercase;letter-spacing:.5px}
+
+/* ---- Upload ---- */
+.upload-zone{border:2px dashed #aab9bd;border-radius:9px;padding:36px;text-align:center;cursor:pointer;background:#f6fafb;transition:all .2s}
+.upload-zone:hover,.upload-zone.drag-over{border-color:#0d7377;background:#e6eef1}
+.upload-zone .upload-icon{font-size:38px;margin-bottom:12px;display:block}
+.upload-zone strong{font-size:17px;color:#0b4c50;font-weight:500}
+.upload-zone p{color:#4f5d65;font-size:15px;margin-top:7px}
+.upload-zone small{color:#7c8a92;font-size:13px}
+#pick-file-btn{margin-top:14px;border:none;background:#0d7377;color:#fff;padding:10px 20px;font-size:15px}
+#pick-file-btn:hover{background:#0b4c50}
+
+/* ---- Forms ---- */
+.form-row{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap;margin-bottom:12px}
+.form-group{display:flex;flex-direction:column;gap:4px}
+.form-group label{font-size:12px;color:#4f5d65;font-weight:500;text-transform:uppercase;letter-spacing:.4px}
+.form-group label .hint{font-weight:400;text-transform:none;letter-spacing:0;color:#7c8a92}
+select,input[type=text],input[type=number]{border:0.5px solid #c2ccd1;border-radius:8px;padding:8px 10px;font-family:inherit;font-size:15px;color:#24323a;background:#fff;outline:none}
+select{max-width:240px}
+select:focus,input:focus{border-color:#0d7377;box-shadow:0 0 0 2px rgba(13,115,119,.12)}
+input[type=number]{width:86px}
+/* Type-ahead variable pickers (custom combobox) */
+.combo{position:relative;display:inline-block;width:250px}
+input.varinput{width:100%;padding-right:34px}
+input.varinput.bad{border-color:#c04a4a;background-color:#fdf3f3}
+.combo-arrow{position:absolute;right:1px;top:1px;bottom:1px;width:30px;padding:0;border:none;border-radius:0 8px 8px 0;background:none;color:#0d7377;font-size:15px;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.combo-arrow:hover{background:#e6eef1;color:#0b4c50}
+.combo.open .combo-arrow{background:#e6eef1}
+.combo-list{display:none;position:absolute;z-index:60;top:calc(100% + 3px);left:0;min-width:100%;max-width:420px;max-height:300px;overflow-y:auto;background:#fff;border:0.5px solid #9db6bd;border-radius:9px;box-shadow:0 8px 22px rgba(11,76,80,.18)}
+.combo.open .combo-list{display:block}
+.combo-item{padding:8px 13px;font-size:15px;color:#24323a;cursor:pointer;white-space:nowrap}
+.combo-item:hover,.combo-item.active{background:#0d7377;color:#fff}
+.combo-empty{padding:10px 13px;font-size:14px;color:#8b99a1;font-style:italic}
+.axis-editor{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin-bottom:12px}
+.opt-row{display:flex;align-items:center;gap:14px;margin-bottom:12px;flex-wrap:wrap}
+.opt-row .opt-lbl{font-size:12px;color:#4f5d65;font-weight:500;text-transform:uppercase;letter-spacing:.4px}
+.chk{display:flex;align-items:center;gap:7px;font-size:15px;color:#3c4a52;cursor:pointer}
+.chk input{width:16px;height:16px;accent-color:#0d7377}
+.pick-hint{font-size:13px;color:#7c8a92;margin:-4px 0 12px}
+
+/* ---- Buttons ---- */
+button{display:inline-flex;align-items:center;gap:6px;padding:8px 15px;border:0.5px solid #0d7377;background:none;color:#0d7377;font-family:inherit;font-size:15px;border-radius:8px;cursor:pointer;transition:all .15s}
+button:hover{background:#0d7377;color:#fff}
+button.primary{background:#0d7377;color:#fff}
+button.primary:hover{background:#0b4c50}
+button.sm{padding:5px 12px;font-size:13px}
+button.amber{border-color:#b07d28;color:#b07d28}
+button.amber:hover{background:#b07d28;color:#fff}
+.toggle-group{display:flex;border:0.5px solid #c2ccd1;border-radius:8px;overflow:hidden}
+.toggle-btn{border:none;border-radius:0;padding:7px 14px;font-size:14px;background:#fff;color:#4f5d65}
+.toggle-btn:hover{background:#e6eef1;color:#0d7377}
+.toggle-btn.active{background:#0d7377;color:#fff}
+.toggle-btn.active:hover{background:#0b4c50;color:#fff}
+
+/* ---- Stat cards ---- */
+.stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:11px;margin-bottom:16px}
+.stat-box{background:#f3f8f9;border:0.5px solid #d3dde1;border-radius:9px;padding:10px 13px}
+.stat-box .lbl{font-size:12px;color:#5c6a72;text-transform:uppercase;letter-spacing:.4px;margin-bottom:3px}
+.stat-box .val{font-size:23px;font-weight:500;color:#0b4c50}
+.stat-box .sub{font-size:12px;color:#5c6a72;margin-top:3px}
+
+/* ---- Result narrative ---- */
+.result-text{background:#e6eef1;border:0.5px solid #cdd8dc;border-radius:9px;padding:15px 18px;font-size:16px;line-height:1.8;color:#24323a;margin-bottom:14px}
+.result-text strong{color:#0b4c50}
+.sig{color:#1a6a2a;font-weight:500}
+.not-sig{color:#7a4a20;font-weight:500}
+
+/* ---- Tables ---- */
+table{width:100%;border-collapse:collapse;font-size:16px}
+th{background:#e6eef1;padding:11px 14px;text-align:left;border:0.5px solid #d3dde1;font-weight:500;color:#0d7377;font-size:14px;text-transform:uppercase;letter-spacing:.4px}
+td{padding:10px 14px;border:0.5px solid #e4ebef;vertical-align:middle}
+tbody tr:nth-child(even){background:#f6fafb}
+.tfoot-row td{background:#e6eef1;font-weight:500;color:#0b4c50}
+
+/* Median gets picked out of the box-plot summary table */
+td.median-cell,th.median-cell{background:#e6f2f2;font-weight:600;color:#0b4c50}
+tbody tr:nth-child(even) td.median-cell{background:#dceced}
+.pct-cell{display:block;font-size:13px;color:#6f7d85;margin-top:2px;line-height:1.35}
+.rowlabel{color:#24323a}
+.mode-pick{display:flex;flex-direction:column;gap:4px}
+.mode-pick select{max-width:200px;font-size:14px}
+.sub-note{font-size:14px;color:#5c6a72;line-height:1.6;margin-top:10px}
+
+/* ---- Variable-type tags ---- */
+.tag{border-radius:20px;padding:4px 12px;font-size:13px;border:0.5px solid}
+.tag.numeric{border-color:#9fc4c6;color:#0b4c50;background:#e6f2f2}
+.tag.categorical{border-color:#d8bf8e;color:#6a4a10;background:#faf3e6}
+.tag-row{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
+
+/* ---- Banners ---- */
+.info-banner{background:#f0f4f0;border-left:4px solid #4a8a5a;padding:11px 15px;font-size:15px;color:#33513a;border-radius:0 9px 9px 0;line-height:1.65;margin-bottom:14px}
+.warn-banner{background:#faf0e8;border-left:4px solid #c8783a;padding:11px 15px;font-size:15px;color:#6a3a18;border-radius:0 9px 9px 0;line-height:1.65;margin-bottom:14px}
+.missing-note{background:#f0f4f8;border:0.5px solid #b0c4d8;border-radius:9px;padding:10px 14px;font-size:14px;color:#1a3a5a;margin-top:12px;line-height:1.6}
+.results{margin-top:4px}
+.body-note{font-size:15px;color:#3c4a52;line-height:1.75}
+.field-note{font-size:14px;color:#4f5d65;margin-bottom:10px}
+
+/* ---- Value exclusion editor ---- */
+.excl-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:10px}
+.excl-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end}
+.excl-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:2px 20px;max-height:320px;overflow-y:auto;padding:12px 14px;border:0.5px solid #dbe4e8;border-radius:9px;background:#f9fbfc}
+.excl-item{display:flex;align-items:center;gap:8px;font-size:14px;color:#24323a;padding:3px 0;cursor:pointer}
+.excl-item input{width:16px;height:16px;flex-shrink:0;accent-color:#0d7377}
+.excl-item .cnt{color:#7c8a92;font-size:12px;margin-left:auto;padding-left:10px}
+.excl-item.off{color:#a3aeb4;text-decoration:line-through}
+.excl-summary{background:#faf3e6;border:0.5px solid #d8bf8e;border-radius:9px;padding:10px 14px;font-size:14px;color:#6a4a10;line-height:1.6;margin-top:12px}
+.excl-summary code{font-family:'SF Mono',Menlo,Consolas,monospace;font-size:13px;background:rgba(0,0,0,.05);padding:1px 5px;border-radius:4px}
+
+/* ---- Welcome / landing ---- */
+.welcome-hero{background:linear-gradient(135deg,#0d7377 0%,#0a565a 100%);color:#eaf6f5;border-radius:14px;padding:28px 30px;margin-bottom:14px}
+.welcome-hero h2{font-size:32px;font-weight:500;letter-spacing:.3px;margin-bottom:9px;color:#eaf6f5}
+.welcome-lead{font-size:17px;line-height:1.65;color:#cfeae8;max-width:740px}
+.welcome-card{background:#fff;border:0.5px solid #d3dde1;border-left:5px solid #0d7377;border-radius:10px;padding:16px 22px;margin-bottom:12px}
+.welcome-card h3{font-size:19px;font-weight:500;color:#0b4c50;margin-bottom:8px}
+.welcome-card p{font-size:16px;line-height:1.75;color:#3c4a52;margin-bottom:9px}
+.welcome-card p:last-child{margin-bottom:0}
+.welcome-card em{color:#0d7377;font-style:italic}
+.welcome-steps-title{font-size:21px;font-weight:500;color:#0b4c50;margin:16px 0 4px}
+.welcome-steps-sub{font-size:15px;color:#5c6a72;margin-bottom:11px;line-height:1.55}
+.step-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(380px,1fr));gap:11px;margin-bottom:14px}
+.step-card{display:flex;gap:14px;background:#f3f8f9;border:0.5px solid #d3dde1;border-radius:10px;padding:14px 17px}
+.step-num{flex-shrink:0;width:33px;height:33px;border-radius:50%;background:#0d7377;color:#fff;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:600}
+.step-name{font-size:16px;font-weight:600;color:#0b4c50;margin-bottom:4px}
+.step-card p{font-size:15px;line-height:1.6;color:#4f5d65;margin:0}
+.welcome-cta{text-align:center;background:#eef5f6;border:0.5px solid #cfe0e1;border-radius:12px;padding:20px;margin-top:6px}
+.welcome-cta p{font-size:16px;color:#0b4c50;margin-bottom:12px;font-weight:500}
+
+/* ---- Footer ---- */
+.app-footer{background:#0b4c50;color:#cfe6e4;margin-top:10px;padding:22px 26px;text-align:center}
+.app-footer .af-inner{max-width:1160px;margin:0 auto}
+.app-footer .af-title{font-size:16px;font-weight:500;color:#eaf6f5;margin-bottom:5px;letter-spacing:.3px}
+.app-footer .af-by{font-size:14px;line-height:1.6}
+.app-footer .af-by a{color:#e0a23a;text-decoration:none}
+.app-footer .af-by a:hover{text-decoration:underline}
+.app-footer .af-copy{font-size:13px;color:#8fb6b3;margin-top:6px}
+.app-footer .af-legal{font-size:11.5px;color:#7aa6a4;max-width:800px;margin:10px auto 0;line-height:1.6}
+.app-footer .af-legal a{color:#e0a23a;text-decoration:none}
+.app-footer .af-legal a:hover{text-decoration:underline}
+</style>
+</head>
+<body>
+
+<div class="app-header">
+  <h1>Research Methods Studio</h1>
+  <span class="sub">Statistics for social work research &middot; V1</span>
+</div>
+<div class="nav">
+  <button class="active" data-page="welcome" onclick="showTab('welcome')">Welcome</button>
+  <button data-page="upload" onclick="showTab('upload')">1. Data import</button>
+  <button data-page="descriptives" onclick="showTab('descriptives')">2. Descriptive stats</button>
+  <div class="navsep"></div>
+  <button data-page="histogram" onclick="showTab('histogram')">Histogram</button>
+  <button data-page="boxplot" onclick="showTab('boxplot')">Box plot</button>
+  <button data-page="barplot" onclick="showTab('barplot')">Bar plot</button>
+  <button data-page="scatter" onclick="showTab('scatter')">Scatter plot</button>
+  <button data-page="mosaic" onclick="showTab('mosaic')">Mosaic plot</button>
+  <div class="navsep"></div>
+  <button data-page="ttest" onclick="showTab('ttest')">T-test</button>
+  <button data-page="anova" onclick="showTab('anova')">One-way ANOVA</button>
+  <button data-page="correlation" onclick="showTab('correlation')">Correlation</button>
+  <button data-page="chisquare" onclick="showTab('chisquare')">Chi-square</button>
+  <button data-page="regression" onclick="showTab('regression')">Regression</button>
+</div>
+
+<div class="main">
+
+<div class="page active" id="page-welcome">
+  <div class="welcome-hero">
+    <h2>Welcome to Research Methods Studio</h2>
+    <p class="welcome-lead">A friendly tool for analyzing survey and administrative data &mdash; descriptive statistics, the common inferential tests, and publication-ready graphs. If you can fill in a spreadsheet, you can use this.</p>
+  </div>
+
+  <div class="welcome-card">
+    <h3>What this app does</h3>
+    <p>Upload a dataset and the app figures out which of your variables are <em>numeric</em> (things you can average, like a score or a count) and which are <em>categorical</em> (things that sort people into groups, like yes/no or program site). From there you can describe your variables, run the standard tests you meet in a research methods course, and produce graphs you can drop into a paper or presentation.</p>
+    <p>Every test reports its statistic, degrees of freedom, p-value, and an effect size where one applies &mdash; along with a plain-language sentence written the way you would report it in APA style. Variable boxes accept typing, so you can jump straight to a variable by name instead of scrolling a long list.</p>
+  </div>
+
+  <div class="welcome-card">
+    <h3>A quick word if statistics makes you nervous</h3>
+    <p>That&rsquo;s completely normal, and you don&rsquo;t need to understand every number to get value here. Each tab tells you what kind of variable it needs, and the dropdowns only offer variables that qualify &mdash; so it is hard to run a test on the wrong kind of data by accident. Nothing you do here is permanent: your data stays on your own computer, and you can re-upload or start over anytime.</p>
+  </div>
+
+  <h3 class="welcome-steps-title">How to move through the app</h3>
+  <p class="welcome-steps-sub">Work left to right: import your data, describe it, graph it, then test it. The graph and test tabs are tools you pick from depending on your research question.</p>
+  <div class="step-grid">
+    <div class="step-card"><div class="step-num">1</div><div><div class="step-name">Data import</div><p>Upload your Excel or CSV file. The app reports how many cases and variables it found, flags missing data, and shows you a preview. Start here.</p></div></div>
+    <div class="step-card"><div class="step-num">2</div><div><div class="step-name">Descriptive stats</div><p>Get the basics for any single variable &mdash; mean, median, standard deviation and range, or a frequency table. This is also where you tell the app which coded values (refusals, skips, &ldquo;not in wave&rdquo;) should be treated as missing.</p></div></div>
+    <div class="step-card"><div class="step-num">3</div><div><div class="step-name">Look at your data</div><p>Histograms and box plots for numeric variables, bar plots for categories, mosaic plots for two categorical variables, and scatter plots &mdash; with an optional regression line &mdash; for two numeric ones. Always look before you test.</p></div></div>
+    <div class="step-card"><div class="step-num">4</div><div><div class="step-name">Run a test</div><p>Comparing two groups? Use the t-test. Three or more? ANOVA. Two numeric variables? Correlation. Two categorical variables? Chi-square. Predicting an outcome from several variables at once? Regression.</p></div></div>
+  </div>
+
+  <div class="welcome-cta">
+    <p>Ready when you are.</p>
+    <button class="primary" onclick="showTab('upload')" style="font-size:13px;padding:9px 20px">Get started &mdash; import your data &rarr;</button>
+  </div>
+</div>
+
+<!-- DATA IMPORT -->
+
+<div class="page" id="page-upload">
+  <h2>Upload your data</h2>
+  <p class="subtitle">Supports .xlsx, .xls, and .csv files. The first row must contain your column headers.</p>
+  <div class="panel">
+    <div class="ph">Upload data file</div>
+    <div class="pb">
+      <div class="upload-zone" id="dropZone" onclick="document.getElementById('fileInput').click()">
+        <span class="upload-icon">&#128202;</span>
+        <strong>Drag and drop your Excel or CSV file here</strong>
+        <p>or click anywhere in this box to browse</p>
+        <small>Supports .xlsx &middot; .xls &middot; .csv</small><br>
+        <button id="pick-file-btn" type="button" onclick="event.stopPropagation();document.getElementById('fileInput').click()">&#128194; Browse for file</button>
+      </div>
+      <input type="file" id="fileInput" accept=".xlsx,.xls,.csv" style="display:none">
+    </div>
+  </div>
+  <div id="dataInfo" style="display:none">
+    <div class="panel">
+      <div class="ph">Dataset loaded</div>
+      <div class="pb">
+        <div id="dataStats" class="stat-grid"></div>
+        <div class="field-note">Variable types &mdash; numbers in parentheses show category count:</div>
+        <div id="varTags" class="tag-row"></div>
+        <div class="missing-note" id="missingNote" style="display:none"></div>
+        <div class="excl-summary" id="exclSummary" style="display:none"></div>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="ph">How missing data is handled</div>
+      <div class="pb">
+        <p class="body-note">This app uses <strong>pairwise deletion</strong>: each analysis only excludes rows missing the specific variables being analyzed. Missing values are defined as empty cells or cells containing &ldquo;NA&rdquo;, &ldquo;N/A&rdquo;, &ldquo;na&rdquo;, &ldquo;.&rdquo;, or &ldquo;-&rdquo;. The N reported in each analysis reflects only the valid observations used in that test.</p>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="ph">Data preview (first 10 rows)</div>
+      <div class="pb">
+        <div style="overflow-x:auto"><table id="previewTable"></table></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="page" id="page-descriptives">
+  <h2>Descriptive statistics</h2>
+  <p class="subtitle">Summary statistics for any variable in your dataset</p>
+  <div class="panel">
+  <div class="ph">Choose a variable</div>
+  <div class="pb">
+    <div class="form-row">
+      <div class="form-group"><label>Variable (any type)</label><div class="combo" id="combo-desc-var"><input type="text" id="desc-var" class="varinput" autocomplete="off" role="combobox" aria-expanded="false" aria-autocomplete="list" placeholder="type or choose"><button type="button" class="combo-arrow" tabindex="-1" aria-label="Show variables" onclick="comboToggle('desc-var')">&#9662;</button><div class="combo-list" id="list-desc-var" role="listbox"></div></div></div>
+      <div class="form-group"><label>Compare by group <span class="hint">(optional, categorical)</span></label><div class="combo" id="combo-desc-group"><input type="text" id="desc-group" class="varinput" autocomplete="off" role="combobox" aria-expanded="false" aria-autocomplete="list" placeholder="none"><button type="button" class="combo-arrow" tabindex="-1" aria-label="Show variables" onclick="comboToggle('desc-group')">&#9662;</button><div class="combo-list" id="list-desc-group" role="listbox"></div></div></div>
+      <button class="primary" onclick="runDescriptives()">Analyze</button>
+    </div>
+  <div class="pick-hint">Variable boxes accept typing &mdash; start typing a name to filter, or click the arrow to see every variable you can use here.</div>
+  </div>
+  </div>
+
+  <div class="panel" id="excl-panel" style="display:none">
+  <div class="ph">Values to exclude</div>
+  <div class="pb">
+    <p class="field-note">Untick any value that should not count as real data &mdash; refusals, skips, &ldquo;not in wave&rdquo; codes, and so on. These work like user-defined missing values in SPSS: once you exclude a value here, <strong>every analysis and graph in the app ignores it</strong> for that variable, and the N drops accordingly.</p>
+    <div class="form-row" id="excl-target-row" style="display:none;margin-bottom:10px">
+      <div class="form-group"><label>Editing exclusions for</label>
+        <div class="toggle-group" id="excl-target-toggle"></div>
+      </div>
+    </div>
+    <div class="excl-head">
+      <div class="excl-actions">
+        <button class="sm" onclick="exclNegatives()">Exclude negative codes</button>
+        <button class="sm" onclick="exclSetAll(true)">Include all</button>
+        <button class="sm amber" onclick="exclSetAll(false)">Exclude all</button>
+      </div>
+      <div class="excl-actions" id="excl-range" style="display:none">
+        <div class="form-group"><label>Keep values &ge;</label><input type="number" id="excl-min" placeholder="any" step="any"></div>
+        <div class="form-group"><label>Keep values &le;</label><input type="number" id="excl-max" placeholder="any" step="any"></div>
+        <button class="sm" onclick="exclApplyRange()">Apply range</button>
+      </div>
+    </div>
+    <div class="excl-actions" id="excl-specific" style="display:none;margin-bottom:12px">
+      <div class="form-group" style="flex:1;min-width:260px"><label>Exclude these specific values <span class="hint">(comma separated, e.g. -9, -1, 99)</span></label><input type="text" id="excl-vals" placeholder="e.g. -9, -1, 99" style="width:100%"></div>
+      <button class="sm" onclick="exclApplyValues()">Exclude</button>
+    </div>
+    <div id="excl-list"></div>
+    <div id="excl-note"></div>
+  </div>
+  </div>
+
+  <div id="desc-results" class="results"></div>
+</div>
+
+<div class="page" id="page-histogram">
+  <h2>Histogram</h2>
+  <p class="subtitle">Visualize the distribution of a numeric variable, optionally split by group &mdash; with skewness, kurtosis and what they mean</p>
+  <div class="panel">
+  <div class="ph">Histogram options</div>
+  <div class="pb">
+    <div class="form-row">
+      <div class="form-group"><label>Numeric variable</label><div class="combo" id="combo-hist-var"><input type="text" id="hist-var" class="varinput" autocomplete="off" role="combobox" aria-expanded="false" aria-autocomplete="list" placeholder="type or choose"><button type="button" class="combo-arrow" tabindex="-1" aria-label="Show variables" onclick="comboToggle('hist-var')">&#9662;</button><div class="combo-list" id="list-hist-var" role="listbox"></div></div></div>
+      <div class="form-group"><label>Group by <span class="hint">(optional, categorical)</span></label><div class="combo" id="combo-hist-group"><input type="text" id="hist-group" class="varinput" autocomplete="off" role="combobox" aria-expanded="false" aria-autocomplete="list" placeholder="none"><button type="button" class="combo-arrow" tabindex="-1" aria-label="Show variables" onclick="comboToggle('hist-group')">&#9662;</button><div class="combo-list" id="list-hist-group" role="listbox"></div></div></div>
+      <div class="form-group"><label>Number of bins</label><input type="number" id="hist-bins" value="10" min="2" max="50" style="width:86px"></div>
+      <div class="form-group"><label>&nbsp;</label><label class="chk" style="height:38px"><input type="checkbox" id="hist-auto-chk" checked onchange="syncHistBins()"> Auto (Sturges&rsquo; rule)</label></div>
+      <button class="primary" onclick="drawHistogram()">Draw plot</button>
+    </div>
+    <div class="opt-row">
+      <span class="opt-lbl">Y-axis</span>
+      <div class="toggle-group">
+        <button class="toggle-btn active" id="hist-freq-btn" onclick="setHistMode('freq')">Frequency</button>
+        <button class="toggle-btn" id="hist-pct-btn" onclick="setHistMode('pct')">Percentage</button>
+      </div>
+      <label class="chk">
+        <input type="checkbox" id="hist-overlay-chk" checked> Overlay groups (when grouped)
+      </label>
+    </div>
+    <div class="axis-editor">
+      <div class="form-group"><label>X-axis label</label><input type="text" id="hist-xlabel" placeholder="auto" style="width:120px"></div>
+      <div class="form-group"><label>Y-axis label</label><input type="text" id="hist-ylabel" placeholder="auto" style="width:120px"></div>
+      <div class="form-group"><label>Chart title</label><input type="text" id="hist-title" placeholder="auto" style="width:140px"></div>
+    </div>
+  <div class="pick-hint">Variable boxes accept typing &mdash; start typing a name to filter, or click the arrow to see every variable you can use here.</div>
+  </div>
+  </div>
+  <div id="hist-results" class="results"></div>
+</div>
+
+<div class="page" id="page-boxplot">
+  <h2>Box plot</h2>
+  <p class="subtitle">Distribution of a numeric variable, optionally split by group</p>
+  <div class="panel">
+  <div class="ph">Box plot options</div>
+  <div class="pb">
+    <div class="form-row">
+      <div class="form-group"><label>Numeric variable</label><div class="combo" id="combo-box-var"><input type="text" id="box-var" class="varinput" autocomplete="off" role="combobox" aria-expanded="false" aria-autocomplete="list" placeholder="type or choose"><button type="button" class="combo-arrow" tabindex="-1" aria-label="Show variables" onclick="comboToggle('box-var')">&#9662;</button><div class="combo-list" id="list-box-var" role="listbox"></div></div></div>
+      <div class="form-group"><label>Group by <span class="hint">(optional)</span></label><div class="combo" id="combo-box-group"><input type="text" id="box-group" class="varinput" autocomplete="off" role="combobox" aria-expanded="false" aria-autocomplete="list" placeholder="none"><button type="button" class="combo-arrow" tabindex="-1" aria-label="Show variables" onclick="comboToggle('box-group')">&#9662;</button><div class="combo-list" id="list-box-group" role="listbox"></div></div></div>
+      <button class="primary" onclick="drawBoxPlot()">Draw plot</button>
+    </div>
+    <div class="axis-editor">
+      <div class="form-group"><label>X-axis label</label><input type="text" id="box-xlabel" placeholder="auto" style="width:120px"></div>
+      <div class="form-group"><label>Y-axis label</label><input type="text" id="box-ylabel" placeholder="auto" style="width:120px"></div>
+      <div class="form-group"><label>Chart title</label><input type="text" id="box-title" placeholder="auto" style="width:140px"></div>
+    </div>
+  <div class="pick-hint">Variable boxes accept typing &mdash; start typing a name to filter, or click the arrow to see every variable you can use here.</div>
+  </div>
+  </div>
+  <div id="box-results" class="results"></div>
+</div>
+
+<div class="page" id="page-barplot">
+  <h2>Bar plot</h2>
+  <p class="subtitle">Frequencies, percentages, or group means for a categorical variable</p>
+  <div class="panel">
+  <div class="ph">Bar plot options</div>
+  <div class="pb">
+    <div class="form-row">
+      <div class="form-group"><label>Categorical variable</label><div class="combo" id="combo-bar-cat"><input type="text" id="bar-cat" class="varinput" autocomplete="off" role="combobox" aria-expanded="false" aria-autocomplete="list" placeholder="type or choose"><button type="button" class="combo-arrow" tabindex="-1" aria-label="Show variables" onclick="comboToggle('bar-cat')">&#9662;</button><div class="combo-list" id="list-bar-cat" role="listbox"></div></div></div>
+      <div class="form-group"><label>Numeric variable <span class="hint">(for means)</span></label><div class="combo" id="combo-bar-num"><input type="text" id="bar-num" class="varinput" autocomplete="off" role="combobox" aria-expanded="false" aria-autocomplete="list" placeholder="none"><button type="button" class="combo-arrow" tabindex="-1" aria-label="Show variables" onclick="comboToggle('bar-num')">&#9662;</button><div class="combo-list" id="list-bar-num" role="listbox"></div></div></div>
+      <button class="primary" onclick="drawBarPlot()">Draw plot</button>
+    </div>
+    <div class="opt-row">
+      <span class="opt-lbl">Display</span>
+      <div class="toggle-group">
+        <button class="toggle-btn active" id="bar-freq-btn" onclick="setBarMode('freq')">Frequency</button>
+        <button class="toggle-btn" id="bar-pct-btn" onclick="setBarMode('pct')">Percentage</button>
+        <button class="toggle-btn" id="bar-mean-btn" onclick="setBarMode('mean')">Group means</button>
+      </div>
+      <label class="chk">
+        <input type="checkbox" id="bar-labels-chk" checked> Show bar labels
+      </label>
+    </div>
+    <div class="axis-editor">
+      <div class="form-group"><label>X-axis label</label><input type="text" id="bar-xlabel" placeholder="auto" style="width:120px"></div>
+      <div class="form-group"><label>Y-axis label</label><input type="text" id="bar-ylabel" placeholder="auto" style="width:120px"></div>
+      <div class="form-group"><label>Chart title</label><input type="text" id="bar-title" placeholder="auto" style="width:140px"></div>
+    </div>
+  <div class="pick-hint">Variable boxes accept typing &mdash; start typing a name to filter, or click the arrow to see every variable you can use here.</div>
+  </div>
+  </div>
+  <div id="bar-results" class="results"></div>
+</div>
+
+<!-- SCATTER PLOT -->
+<div class="page" id="page-scatter">
+  <h2>Scatter plot</h2>
+  <p class="subtitle">Plot two numeric variables against each other and, optionally, fit a regression line</p>
+  <div class="panel">
+  <div class="ph">Scatter plot options</div>
+  <div class="pb">
+    <div class="form-row">
+      <div class="form-group"><label>X variable <span class="hint">(numeric)</span></label><div class="combo" id="combo-sc-x"><input type="text" id="sc-x" class="varinput" autocomplete="off" role="combobox" aria-expanded="false" aria-autocomplete="list" placeholder="type or choose"><button type="button" class="combo-arrow" tabindex="-1" aria-label="Show variables" onclick="comboToggle('sc-x')">&#9662;</button><div class="combo-list" id="list-sc-x" role="listbox"></div></div></div>
+      <div class="form-group"><label>Y variable <span class="hint">(numeric)</span></label><div class="combo" id="combo-sc-y"><input type="text" id="sc-y" class="varinput" autocomplete="off" role="combobox" aria-expanded="false" aria-autocomplete="list" placeholder="type or choose"><button type="button" class="combo-arrow" tabindex="-1" aria-label="Show variables" onclick="comboToggle('sc-y')">&#9662;</button><div class="combo-list" id="list-sc-y" role="listbox"></div></div></div>
+      <div class="form-group"><label>Group by <span class="hint">(optional)</span></label><div class="combo" id="combo-sc-group"><input type="text" id="sc-group" class="varinput" autocomplete="off" role="combobox" aria-expanded="false" aria-autocomplete="list" placeholder="none"><button type="button" class="combo-arrow" tabindex="-1" aria-label="Show variables" onclick="comboToggle('sc-group')">&#9662;</button><div class="combo-list" id="list-sc-group" role="listbox"></div></div></div>
+      <button class="primary" onclick="drawScatter()">Draw plot</button>
+    </div>
+    <div class="opt-row">
+      <label class="chk"><input type="checkbox" id="sc-fit-chk" checked> Show regression line</label>
+      <label class="chk"><input type="checkbox" id="sc-band-chk" checked> Shade the 95% confidence band</label>
+      <label class="chk"><input type="checkbox" id="sc-eq-chk" checked> Show equation and r on the plot</label>
+      <label class="chk"><input type="checkbox" id="sc-jitter-chk"> Jitter points (helps when values repeat)</label>
+    </div>
+    <div class="axis-editor">
+      <div class="form-group"><label>X-axis label</label><input type="text" id="sc-xlabel" placeholder="auto" style="width:150px"></div>
+      <div class="form-group"><label>Y-axis label</label><input type="text" id="sc-ylabel" placeholder="auto" style="width:150px"></div>
+      <div class="form-group"><label>Chart title</label><input type="text" id="sc-title" placeholder="auto" style="width:180px"></div>
+    </div>
+  <div class="pick-hint">Variable boxes accept typing &mdash; start typing a name to filter, or click the arrow to see every variable you can use here.</div>
+  </div>
+  </div>
+  <div id="sc-results" class="results"></div>
+</div>
+
+<div class="page" id="page-mosaic">
+  <h2>Mosaic plot</h2>
+  <p class="subtitle">Joint distribution of two categorical variables</p>
+  <div class="panel">
+  <div class="ph">Mosaic plot options</div>
+  <div class="pb">
+    <div class="form-row">
+      <div class="form-group"><label>Variable 1 — rows <span class="hint">(categorical)</span></label><div class="combo" id="combo-mos-row"><input type="text" id="mos-row" class="varinput" autocomplete="off" role="combobox" aria-expanded="false" aria-autocomplete="list" placeholder="type or choose"><button type="button" class="combo-arrow" tabindex="-1" aria-label="Show variables" onclick="comboToggle('mos-row')">&#9662;</button><div class="combo-list" id="list-mos-row" role="listbox"></div></div></div>
+      <div class="form-group"><label>Variable 2 — columns <span class="hint">(categorical)</span></label><div class="combo" id="combo-mos-col"><input type="text" id="mos-col" class="varinput" autocomplete="off" role="combobox" aria-expanded="false" aria-autocomplete="list" placeholder="type or choose"><button type="button" class="combo-arrow" tabindex="-1" aria-label="Show variables" onclick="comboToggle('mos-col')">&#9662;</button><div class="combo-list" id="list-mos-col" role="listbox"></div></div></div>
+      <button class="primary" onclick="drawMosaic()">Draw plot</button>
+    </div>
+    <div class="axis-editor">
+      <div class="form-group"><label>X-axis label</label><input type="text" id="mos-xlabel" placeholder="auto" style="width:120px"></div>
+      <div class="form-group"><label>Y-axis label</label><input type="text" id="mos-ylabel" placeholder="auto" style="width:120px"></div>
+      <div class="form-group"><label>Chart title</label><input type="text" id="mos-title" placeholder="auto" style="width:140px"></div>
+    </div>
+  <div class="pick-hint">Variable boxes accept typing &mdash; start typing a name to filter, or click the arrow to see every variable you can use here.</div>
+  </div>
+  </div>
+  <div id="mos-results" class="results"></div>
+</div>
+
+<div class="page" id="page-ttest">
+  <h2>Independent samples t-test</h2>
+  <p class="subtitle">Compare the mean of a numeric variable across exactly two groups</p>
+  <div class="panel">
+  <div class="ph">Set up your t-test</div>
+  <div class="pb">
+    <div id="tt-warn" style="display:none" class="warn-banner"></div>
+    <div class="form-row">
+      <div class="form-group"><label>Grouping variable <span class="hint">(exactly 2 categories)</span></label><div class="combo" id="combo-tt-group"><input type="text" id="tt-group" class="varinput" autocomplete="off" role="combobox" aria-expanded="false" aria-autocomplete="list" placeholder="type or choose"><button type="button" class="combo-arrow" tabindex="-1" aria-label="Show variables" onclick="comboToggle('tt-group')">&#9662;</button><div class="combo-list" id="list-tt-group" role="listbox"></div></div></div>
+      <div class="form-group"><label>Test variable <span class="hint">(numeric)</span></label><div class="combo" id="combo-tt-var"><input type="text" id="tt-var" class="varinput" autocomplete="off" role="combobox" aria-expanded="false" aria-autocomplete="list" placeholder="type or choose"><button type="button" class="combo-arrow" tabindex="-1" aria-label="Show variables" onclick="comboToggle('tt-var')">&#9662;</button><div class="combo-list" id="list-tt-var" role="listbox"></div></div></div>
+      <button class="primary" onclick="runTTest()">Run t-test</button>
+    </div>
+  <div class="pick-hint">Variable boxes accept typing &mdash; start typing a name to filter, or click the arrow to see every variable you can use here.</div>
+  </div>
+  </div>
+  <div id="tt-results" class="results"></div>
+</div>
+
+<div class="page" id="page-anova">
+  <h2>One-way ANOVA</h2>
+  <p class="subtitle">Compare means across three or more groups</p>
+  <div class="panel">
+  <div class="ph">Set up your ANOVA</div>
+  <div class="pb">
+    <div id="anova-warn" style="display:none" class="warn-banner"></div>
+    <div class="form-row">
+      <div class="form-group"><label>Grouping variable <span class="hint">(3+ categories)</span></label><div class="combo" id="combo-anova-group"><input type="text" id="anova-group" class="varinput" autocomplete="off" role="combobox" aria-expanded="false" aria-autocomplete="list" placeholder="type or choose"><button type="button" class="combo-arrow" tabindex="-1" aria-label="Show variables" onclick="comboToggle('anova-group')">&#9662;</button><div class="combo-list" id="list-anova-group" role="listbox"></div></div></div>
+      <div class="form-group"><label>Dependent variable <span class="hint">(numeric)</span></label><div class="combo" id="combo-anova-var"><input type="text" id="anova-var" class="varinput" autocomplete="off" role="combobox" aria-expanded="false" aria-autocomplete="list" placeholder="type or choose"><button type="button" class="combo-arrow" tabindex="-1" aria-label="Show variables" onclick="comboToggle('anova-var')">&#9662;</button><div class="combo-list" id="list-anova-var" role="listbox"></div></div></div>
+      <button class="primary" onclick="runANOVA()">Run ANOVA</button>
+    </div>
+  <div class="pick-hint">Variable boxes accept typing &mdash; start typing a name to filter, or click the arrow to see every variable you can use here.</div>
+  </div>
+  </div>
+  <div id="anova-results" class="results"></div>
+</div>
+
+<div class="page" id="page-correlation">
+  <h2>Pearson correlation</h2>
+  <p class="subtitle">Examine the linear relationship between two numeric variables</p>
+  <div class="panel">
+  <div class="ph">Set up your correlation</div>
+  <div class="pb">
+    <div class="form-row">
+      <div class="form-group"><label>Variable 1 <span class="hint">(numeric)</span></label><div class="combo" id="combo-corr-x"><input type="text" id="corr-x" class="varinput" autocomplete="off" role="combobox" aria-expanded="false" aria-autocomplete="list" placeholder="type or choose"><button type="button" class="combo-arrow" tabindex="-1" aria-label="Show variables" onclick="comboToggle('corr-x')">&#9662;</button><div class="combo-list" id="list-corr-x" role="listbox"></div></div></div>
+      <div class="form-group"><label>Variable 2 <span class="hint">(numeric)</span></label><div class="combo" id="combo-corr-y"><input type="text" id="corr-y" class="varinput" autocomplete="off" role="combobox" aria-expanded="false" aria-autocomplete="list" placeholder="type or choose"><button type="button" class="combo-arrow" tabindex="-1" aria-label="Show variables" onclick="comboToggle('corr-y')">&#9662;</button><div class="combo-list" id="list-corr-y" role="listbox"></div></div></div>
+      <button class="primary" onclick="runCorrelation()">Run correlation</button>
+    </div>
+  <div class="pick-hint">Variable boxes accept typing &mdash; start typing a name to filter, or click the arrow to see every variable you can use here.</div>
+  </div>
+  </div>
+  <div id="corr-results" class="results"></div>
+</div>
+
+<div class="page" id="page-chisquare">
+  <h2>Chi-square test of independence</h2>
+  <p class="subtitle">Examine the relationship between two categorical variables</p>
+  <div class="panel">
+  <div class="ph">Set up your chi-square</div>
+  <div class="pb">
+    <div class="form-row">
+      <div class="form-group"><label>Row variable <span class="hint">(categorical)</span></label><div class="combo" id="combo-chi-row"><input type="text" id="chi-row" class="varinput" autocomplete="off" role="combobox" aria-expanded="false" aria-autocomplete="list" placeholder="type or choose"><button type="button" class="combo-arrow" tabindex="-1" aria-label="Show variables" onclick="comboToggle('chi-row')">&#9662;</button><div class="combo-list" id="list-chi-row" role="listbox"></div></div></div>
+      <div class="form-group"><label>Column variable <span class="hint">(categorical)</span></label><div class="combo" id="combo-chi-col"><input type="text" id="chi-col" class="varinput" autocomplete="off" role="combobox" aria-expanded="false" aria-autocomplete="list" placeholder="type or choose"><button type="button" class="combo-arrow" tabindex="-1" aria-label="Show variables" onclick="comboToggle('chi-col')">&#9662;</button><div class="combo-list" id="list-chi-col" role="listbox"></div></div></div>
+      <button class="primary" onclick="runChiSquare()">Run chi-square</button>
+    </div>
+    <div class="opt-row">
+      <span class="opt-lbl">Show percentages</span>
+      <div class="toggle-group">
+        <button class="toggle-btn" id="chi-pct-none" onclick="setChiPct('none')">Counts only</button>
+        <button class="toggle-btn active" id="chi-pct-row" onclick="setChiPct('row')">Within row</button>
+        <button class="toggle-btn" id="chi-pct-col" onclick="setChiPct('col')">Within column</button>
+        <button class="toggle-btn" id="chi-pct-total" onclick="setChiPct('total')">Of total</button>
+      </div>
+    </div>
+  <div class="pick-hint">Variable boxes accept typing &mdash; start typing a name to filter, or click the arrow to see every variable you can use here.</div>
+  </div>
+  </div>
+  <div id="chi-results" class="results"></div>
+</div>
+
+<div class="page" id="page-regression">
+  <h2>Multiple regression</h2>
+  <p class="subtitle">Predict a numeric outcome, controlling for up to two additional variables</p>
+  <div class="panel">
+  <div class="ph">Set up your regression</div>
+  <div class="pb">
+    <div class="form-row">
+      <div class="form-group"><label>Outcome <span class="hint">(numeric)</span></label><div class="combo" id="combo-reg-y"><input type="text" id="reg-y" class="varinput" autocomplete="off" role="combobox" aria-expanded="false" aria-autocomplete="list" placeholder="type or choose"><button type="button" class="combo-arrow" tabindex="-1" aria-label="Show variables" onclick="comboToggle('reg-y')">&#9662;</button><div class="combo-list" id="list-reg-y" role="listbox"></div></div></div>
+      <div class="form-group"><label>Primary predictor <span class="hint">(any type)</span></label><div class="combo" id="combo-reg-x1"><input type="text" id="reg-x1" class="varinput" autocomplete="off" role="combobox" aria-expanded="false" aria-autocomplete="list" placeholder="type or choose"><button type="button" class="combo-arrow" tabindex="-1" aria-label="Show variables" onclick="comboToggle('reg-x1')">&#9662;</button><div class="combo-list" id="list-reg-x1" role="listbox"></div></div></div>
+      <div class="form-group"><label>Control 1 <span class="hint">(optional, any type)</span></label><div class="combo" id="combo-reg-c1"><input type="text" id="reg-c1" class="varinput" autocomplete="off" role="combobox" aria-expanded="false" aria-autocomplete="list" placeholder="none"><button type="button" class="combo-arrow" tabindex="-1" aria-label="Show variables" onclick="comboToggle('reg-c1')">&#9662;</button><div class="combo-list" id="list-reg-c1" role="listbox"></div></div></div>
+      <div class="form-group"><label>Control 2 <span class="hint">(optional, any type)</span></label><div class="combo" id="combo-reg-c2"><input type="text" id="reg-c2" class="varinput" autocomplete="off" role="combobox" aria-expanded="false" aria-autocomplete="list" placeholder="none"><button type="button" class="combo-arrow" tabindex="-1" aria-label="Show variables" onclick="comboToggle('reg-c2')">&#9662;</button><div class="combo-list" id="list-reg-c2" role="listbox"></div></div></div>
+      <button class="primary" onclick="runRegression()">Run regression</button>
+    </div>
+    <div class="form-row" id="reg-modes">
+      <div class="form-group mode-pick" id="mode-reg-x1" style="display:none">
+        <label>Primary predictor is categorical &mdash; treat it as</label>
+        <select id="regmode-reg-x1" onchange="runRegressionIfShown()">
+          <option value="dummy">Dummy codes (compare each category with a reference)</option>
+          <option value="numeric">Numbers (use the leading code value)</option>
+        </select>
+      </div>
+      <div class="form-group mode-pick" id="mode-reg-c1" style="display:none">
+        <label>Control 1 is categorical &mdash; treat it as</label>
+        <select id="regmode-reg-c1" onchange="runRegressionIfShown()">
+          <option value="dummy">Dummy codes (compare each category with a reference)</option>
+          <option value="numeric">Numbers (use the leading code value)</option>
+        </select>
+      </div>
+      <div class="form-group mode-pick" id="mode-reg-c2" style="display:none">
+        <label>Control 2 is categorical &mdash; treat it as</label>
+        <select id="regmode-reg-c2" onchange="runRegressionIfShown()">
+          <option value="dummy">Dummy codes (compare each category with a reference)</option>
+          <option value="numeric">Numbers (use the leading code value)</option>
+        </select>
+      </div>
+    </div>
+  <div class="pick-hint">Variable boxes accept typing &mdash; start typing a name to filter, or click the arrow to see every variable you can use here. Controls and the predictor accept categorical variables; the app dummy-codes them unless you ask for the code numbers instead.</div>
+  </div>
+  </div>
+  <div id="reg-results" class="results"></div>
+</div>
+
+<!-- HISTOGRAM -->
+
+</div>
+
+<footer class="app-footer">
+  <div class="af-inner">
+    <div class="af-title">Research Methods Studio</div>
+    <div class="af-by">Created by <strong>Dr. Wendy Zeitlin</strong>, Professor, Montclair State University &middot; <a href="mailto:zeitlinw@montclair.edu">zeitlinw@montclair.edu</a></div>
+    <div class="af-copy">&copy; 2026 Wendy Zeitlin. All rights reserved.</div>
+    <div class="af-legal">Research Methods Studio &mdash; including its source code, interface design, text, and statistical implementations &mdash; is the original work of Dr. Wendy Zeitlin and is protected by copyright law. No part of this application may be copied, reproduced, modified, reverse-engineered, redistributed, or used to create derivative works, in whole or in part, by any means, without the author&rsquo;s prior written permission. For licensing or permission requests, contact <a href="mailto:zeitlinw@montclair.edu">zeitlinw@montclair.edu</a>. This software is provided &ldquo;as is,&rdquo; without warranty of any kind.</div>
+  </div>
+</footer>
+
+<script>
+let DATA=[],HEADERS=[],TYPES={},CAT_COUNTS={};
+// Per-variable user-defined missing values: {column: Set of raw value strings to drop}
+let EXCLUDED={};
+let barChartRef=null,histChartRef=null,scatterChartRef=null,barMode='freq',histMode='freq',chiPct='row';
+
+const MISSING_VALS=new Set(['','na','n/a','.','-','nan','null','undefined','missing']);
+function isMissing(v){return v===null||v===undefined||MISSING_VALS.has(String(v).trim().toLowerCase())}
+// A value is unusable if it is blank/NA or the user has excluded it for this variable.
+function isExcluded(col,v){const s=EXCLUDED[col];return !!s&&s.size>0&&s.has(String(v).trim())}
+// useVal returns the raw value, or null when the case must be dropped for this variable.
+function useVal(r,col){const v=r[col];return (isMissing(v)||isExcluded(col,v))?null:v}
+// useNum returns the numeric value, or NaN when the case must be dropped.
+function useNum(r,col){const v=useVal(r,col);return v===null?NaN:parseFloat(v)}
+function exclList(col){return EXCLUDED[col]?[...EXCLUDED[col]]:[]}
+function exclActive(){return Object.keys(EXCLUDED).filter(k=>EXCLUDED[k]&&EXCLUDED[k].size)}
+
+function showTab(name){
+  if(name==='descriptives')renderExclusions();
+  document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));
+  document.querySelectorAll('.nav button').forEach(x=>x.classList.remove('active'));
+  const pg=document.getElementById('page-'+name);if(pg)pg.classList.add('active');
+  const btn=document.querySelector('.nav button[data-page="'+name+'"]');if(btn)btn.classList.add('active');
+  window.scrollTo(0,0);
+}
+
+document.getElementById('fileInput').addEventListener('change',e=>loadFile(e.target.files[0]));
+['input','change'].forEach(ev=>document.getElementById('desc-var').addEventListener(ev,renderExclusions));
+['input','change'].forEach(ev=>document.getElementById('desc-group').addEventListener(ev,renderExclusions));
+['input','change'].forEach(ev=>document.getElementById('hist-var').addEventListener(ev,syncHistBins));
+['reg-x1','reg-c1','reg-c2'].forEach(id=>['input','change'].forEach(ev=>document.getElementById(id).addEventListener(ev,updateRegModes)));
+const dz=document.getElementById('dropZone');
+dz.addEventListener('dragover',e=>{e.preventDefault();dz.classList.add('drag-over')});
+dz.addEventListener('dragleave',()=>dz.classList.remove('drag-over'));
+dz.addEventListener('drop',e=>{e.preventDefault();dz.classList.remove('drag-over');loadFile(e.dataTransfer.files[0])});
+
+function loadFile(file){
+  if(!file)return;
+  const reader=new FileReader();
+  reader.onload=e=>{
+    try{
+      let rows;
+      if(file.name.toLowerCase().endsWith('.csv')){
+        rows=e.target.result.split('\n').filter(r=>r.trim()).map(r=>{
+          const out=[];let cur='',inQ=false;
+          for(let ch of r+','){if(ch==='"'){inQ=!inQ}else if(ch===','&&!inQ){out.push(cur.trim());cur=''}else{cur+=ch}}
+          return out;
+        });
+      } else {
+        const wb=XLSX.read(e.target.result,{type:'binary'});
+        rows=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,defval:''});
+      }
+      rows=rows.filter(r=>r.some(c=>String(c).trim()!==''));
+      HEADERS=rows[0].map(h=>String(h).trim());
+      DATA=rows.slice(1).map(r=>{const obj={};HEADERS.forEach((h,i)=>obj[h]=r[i]!==undefined?String(r[i]).trim():'');return obj;}).filter(r=>HEADERS.some(h=>!isMissing(r[h])));
+      detectTypes();showDataInfo(file.name);populateAllSelects();window.scrollTo(0,0);
+    } catch(err){alert('Error reading file: '+err.message)}
+  };
+  file.name.toLowerCase().endsWith('.csv')?reader.readAsText(file):reader.readAsBinaryString(file);
+}
+
+function detectTypes(){
+  Object.keys(NUMLIKE).forEach(k=>delete NUMLIKE[k]);
+  TYPES={};CAT_COUNTS={};
+  HEADERS.forEach(h=>{
+    const vals=DATA.map(r=>r[h]).filter(v=>!isMissing(v));
+    const numCount=vals.filter(v=>!isNaN(parseFloat(v))&&isFinite(v)).length;
+    TYPES[h]=(numCount/vals.length)>0.8?'numeric':'categorical';
+    if(TYPES[h]==='categorical')CAT_COUNTS[h]=new Set(vals).size;
+  });
+}
+
+function numericCols(){return HEADERS.filter(h=>TYPES[h]==='numeric')}
+function catCols(){return HEADERS.filter(h=>TYPES[h]==='categorical')}
+function binaryCatCols(){return HEADERS.filter(h=>TYPES[h]==='categorical'&&CAT_COUNTS[h]===2)}
+function multiCatCols(){return HEADERS.filter(h=>TYPES[h]==='categorical'&&CAT_COUNTS[h]>=3)}
+function totalMissing(){let t=0;HEADERS.forEach(h=>DATA.forEach(r=>{if(isMissing(r[h]))t++}));return t}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+
+// ---------------------------------------------------------------
+// VARIABLE PICKERS — type-ahead combobox with a real, clickable list
+// ---------------------------------------------------------------
+const VAR_CHOICES={};   // input id -> {cols, optional}
+const COMBO_STATE={};   // input id -> {open, active}
+const NONE_LABEL='\u2014 none \u2014';
+
+function fillVar(id,cols,optional,preferred){
+  const el=document.getElementById(id);
+  if(!el)return;
+  VAR_CHOICES[id]={cols:cols,optional:!!optional};
+  // Keep the student's current choice if it is still valid, else fall back.
+  if(!cols.includes(el.value))el.value=optional?'':(cols.includes(preferred)?preferred:(cols[0]||''));
+  el.classList.remove('bad');
+  el.title=cols.length+' variable(s) available here';
+  comboInit(id);
+}
+
+function comboItems(id,query){
+  const spec=VAR_CHOICES[id]||{cols:[],optional:false};
+  const q=(query||'').trim().toLowerCase();
+  let items=spec.cols;
+  if(q){
+    const starts=items.filter(c=>c.toLowerCase().startsWith(q));
+    const inside=items.filter(c=>!c.toLowerCase().startsWith(q)&&c.toLowerCase().includes(q));
+    items=starts.concat(inside);
+  }
+  // Once the student is typing a name, the "none" row is just in the way.
+  return (spec.optional&&!q)?[NONE_LABEL].concat(items):items;
+}
+
+function comboRender(id,query){
+  const list=document.getElementById('list-'+id);if(!list)return;
+  const items=comboItems(id,query);
+  const st=COMBO_STATE[id]||(COMBO_STATE[id]={open:false,active:-1});
+  if(st.active>=items.length)st.active=items.length-1;
+  if(!items.length){
+    list.innerHTML='<div class="combo-empty">No matching variable</div>';
+    return;
+  }
+  list.innerHTML=items.map((c,i)=>
+    `<div class="combo-item${i===st.active?' active':''}" role="option" data-val="${esc(c)}" data-i="${i}">${esc(c)}</div>`
+  ).join('');
+}
+
+function comboOpen(id,query){
+  const el=document.getElementById(id),wrap=document.getElementById('combo-'+id);
+  if(!el||!wrap)return;
+  comboCloseAll(id);
+  COMBO_STATE[id]=COMBO_STATE[id]||{open:false,active:-1};
+  COMBO_STATE[id].open=true;
+  comboRender(id,query);
+  wrap.classList.add('open');
+  el.setAttribute('aria-expanded','true');
+}
+
+function comboClose(id){
+  const wrap=document.getElementById('combo-'+id),el=document.getElementById(id);
+  if(!wrap)return;
+  wrap.classList.remove('open');
+  if(el)el.setAttribute('aria-expanded','false');
+  if(COMBO_STATE[id]){COMBO_STATE[id].open=false;COMBO_STATE[id].active=-1}
+}
+
+function comboCloseAll(except){
+  Object.keys(VAR_CHOICES).forEach(id=>{if(id!==except)comboClose(id)});
+}
+
+function comboToggle(id){
+  const st=COMBO_STATE[id];
+  if(st&&st.open){comboClose(id);return}
+  const el=document.getElementById(id);
+  comboOpen(id,'');          // the arrow always shows the full list
+  if(el)el.focus();
+}
+
+function comboChoose(id,val){
+  const el=document.getElementById(id);if(!el)return;
+  el.value=(val===NONE_LABEL)?'':val;
+  el.classList.remove('bad');
+  comboClose(id);
+  el.dispatchEvent(new Event('change',{bubbles:true}));
+}
+
+function comboInit(id){
+  const wrap=document.getElementById('combo-'+id),el=document.getElementById(id),list=document.getElementById('list-'+id);
+  if(!wrap||!el||!list||wrap.dataset.wired)return;
+  wrap.dataset.wired='1';
+  COMBO_STATE[id]={open:false,active:-1};
+
+  el.addEventListener('focus',()=>comboOpen(id,''));
+  el.addEventListener('click',()=>{if(!COMBO_STATE[id].open)comboOpen(id,'')});
+  el.addEventListener('input',()=>{COMBO_STATE[id].active=-1;comboOpen(id,el.value)});
+  el.addEventListener('keydown',e=>{
+    const st=COMBO_STATE[id],items=comboItems(id,st.open?el.value:'');
+    if(e.key==='ArrowDown'||e.key==='ArrowUp'){
+      e.preventDefault();
+      if(!st.open){comboOpen(id,el.value);return}
+      st.active=e.key==='ArrowDown'
+        ? Math.min(st.active+1,items.length-1)
+        : Math.max(st.active-1,0);
+      comboRender(id,el.value);
+      const act=list.querySelector('.combo-item.active');
+      if(act)act.scrollIntoView({block:'nearest'});
+    } else if(e.key==='Enter'){
+      if(st.open&&st.active>=0&&items[st.active]!==undefined){e.preventDefault();comboChoose(id,items[st.active])}
+      else if(st.open&&items.length===1){e.preventDefault();comboChoose(id,items[0])}
+      else comboClose(id);
+    } else if(e.key==='Escape'){comboClose(id)}
+    else if(e.key==='Tab'){
+      // completing on Tab is what students expect from a type-ahead box
+      if(st.open&&items.length&&el.value.trim()&&!VAR_CHOICES[id].cols.includes(el.value.trim())){
+        const first=items.find(c=>c!==NONE_LABEL);
+        if(first){el.value=first;el.classList.remove('bad')}
+      }
+      comboClose(id);
+    }
+  });
+  el.addEventListener('blur',()=>setTimeout(()=>comboClose(id),150));
+
+  // mousedown (not click) so the choice registers before the input blurs
+  list.addEventListener('mousedown',e=>{
+    const item=e.target.closest('.combo-item');
+    if(!item)return;
+    e.preventDefault();
+    comboChoose(id,item.dataset.val);
+  });
+}
+
+document.addEventListener('click',e=>{
+  const wrap=e.target.closest?e.target.closest('.combo'):null;
+  comboCloseAll(wrap?wrap.id.replace(/^combo-/,''):null);
+});
+
+// Read a picker. Returns '' for a legitimately empty optional box, or null if
+// what the student typed is not a variable this analysis can use.
+function pickVar(id){
+  const el=document.getElementById(id);if(!el)return null;
+  const spec=VAR_CHOICES[id]||{cols:[],optional:false};
+  const raw=el.value.trim();
+  if(!raw||raw===NONE_LABEL){el.classList.remove('bad');el.value=raw===NONE_LABEL?'':raw;return spec.optional?'':null}
+  if(spec.cols.includes(raw)){el.classList.remove('bad');return raw}
+  const hit=spec.cols.find(c=>c.toLowerCase()===raw.toLowerCase());
+  if(hit){el.value=hit;el.classList.remove('bad');return hit}
+  // a unique prefix match is almost certainly what they meant
+  const pre=spec.cols.filter(c=>c.toLowerCase().startsWith(raw.toLowerCase()));
+  if(pre.length===1){el.value=pre[0];el.classList.remove('bad');return pre[0]}
+  el.classList.add('bad');
+  return null;
+}
+
+// Message shown when a typed name is not usable here.
+function badVar(id,what){
+  const el=document.getElementById(id);
+  const raw=el?el.value.trim():'';
+  const spec=VAR_CHOICES[id]||{cols:[]};
+  if(!raw)return noVars(`Please choose a ${what}.`);
+  const near=spec.cols.filter(c=>c.toLowerCase().includes(raw.toLowerCase())).slice(0,6);
+  return noVars(`&ldquo;${esc(raw)}&rdquo; is not a ${what} you can use here.`+
+    (near.length?` Did you mean: ${near.map(c=>`<strong>${esc(c)}</strong>`).join(', ')}?`:
+                 ` Click the arrow in the box to see the ${spec.cols.length} variable(s) that qualify.`));
+}
+
+function populateAllSelects(){
+  if(!DATA.length)return;
+  fillVar('desc-var',HEADERS);fillVar('desc-group',catCols(),true);
+  fillVar('tt-group',binaryCatCols());fillVar('tt-var',numericCols());
+  fillVar('anova-group',multiCatCols());fillVar('anova-var',numericCols());
+  fillVar('corr-x',numericCols());fillVar('corr-y',numericCols(),false,numericCols()[1]);
+  fillVar('chi-row',catCols());fillVar('chi-col',catCols(),false,catCols()[1]);
+  const numLike=numericLikeCols();
+  fillVar('reg-y',numLike);fillVar('reg-x1',HEADERS,false,numericCols()[1]);
+  fillVar('reg-c1',HEADERS,true);fillVar('reg-c2',HEADERS,true);
+  fillVar('hist-var',numericCols());fillVar('hist-group',catCols(),true);
+  fillVar('box-var',numericCols());fillVar('box-group',catCols(),true);
+  fillVar('bar-cat',catCols());fillVar('bar-num',numericCols(),true);
+  fillVar('sc-x',numericCols());fillVar('sc-y',numericCols(),false,numericCols()[1]);
+  fillVar('sc-group',catCols(),true);
+  fillVar('mos-row',catCols());fillVar('mos-col',catCols(),false,catCols()[1]);
+  document.getElementById('tt-warn').style.display=binaryCatCols().length===0?'block':'none';
+  if(binaryCatCols().length===0)document.getElementById('tt-warn').textContent='No variables with exactly 2 categories found.';
+  document.getElementById('anova-warn').style.display=multiCatCols().length===0?'block':'none';
+  if(multiCatCols().length===0)document.getElementById('anova-warn').textContent='No categorical variables with 3+ categories found.';
+  renderExclusions();
+  syncHistBins();
+  updateRegModes();
+}
+
+// ---------------------------------------------------------------
+// VALUE EXCLUSIONS — user-defined missing values, applied app-wide
+// ---------------------------------------------------------------
+
+// Distinct non-blank values for a variable, with case counts, sensibly ordered.
+function distinctValues(col){
+  const freq={};
+  DATA.forEach(r=>{const v=r[col];if(!isMissing(v)){const k=String(v).trim();freq[k]=(freq[k]||0)+1}});
+  const keys=Object.keys(freq);
+  const allNum=keys.every(k=>!isNaN(parseFloat(k)));
+  keys.sort(allNum?(a,b)=>parseFloat(a)-parseFloat(b):catCompare);
+  return keys.map(k=>({value:k,count:freq[k]}));
+}
+
+
+let EXCL_TARGET='';
+function exclTarget(){
+  const main=(document.getElementById('desc-var')||{}).value;
+  return (EXCL_TARGET&&HEADERS.includes(EXCL_TARGET))?EXCL_TARGET:main;
+}
+function setExclTarget(col){EXCL_TARGET=col;renderExclusions();}
+
+function renderExclusions(){
+  const panel=document.getElementById('excl-panel'),list=document.getElementById('excl-list'),note=document.getElementById('excl-note');
+  if(!panel)return;
+  const mainCol=(document.getElementById('desc-var')||{}).value;
+  const grpCol=(document.getElementById('desc-group')||{}).value;
+  const targets=[mainCol,grpCol].filter(c=>c&&HEADERS.includes(c));
+  if(!DATA.length||!targets.length){panel.style.display='none';return}
+  if(!targets.includes(EXCL_TARGET))EXCL_TARGET=targets[0];
+  const col=EXCL_TARGET;
+  panel.style.display='block';
+  const trow=document.getElementById('excl-target-row');
+  if(targets.length>1){
+    trow.style.display='flex';
+    document.getElementById('excl-target-toggle').innerHTML=targets.map(t=>
+      `<button class="toggle-btn${t===col?' active':''}" onclick="setExclTarget(${JSON.stringify(t).replace(/"/g,'&quot;')})">${esc(t)}</button>`).join('');
+  } else trow.style.display='none';
+  const vals=distinctValues(col);
+  const numericVar=TYPES[col]==='numeric';
+  const codeLike=vals.some(v=>!isNaN(leadingNumber(v.value)));
+  document.getElementById('excl-range').style.display=(numericVar||codeLike)?'flex':'none';
+  document.getElementById('excl-specific').style.display=numericVar?'flex':'none';
+  if(numericVar){
+    // Listing every observed number is noise. Show the range and the exclusions in force instead.
+    const nums=vals.map(v=>parseFloat(v.value)).filter(x=>!isNaN(x));
+    const lo=nums.length?Math.min(...nums):NaN,hi=nums.length?Math.max(...nums):NaN;
+    list.innerHTML=`<div class="field-note" style="margin:0">${esc(col)} is numeric, with ${vals.length} distinct value(s) running from
+      <strong>${fmt(lo,2)}</strong> to <strong>${fmt(hi,2)}</strong>. Use the controls above to drop codes you do not want counted.</div>`;
+  } else if(vals.length>400){
+    list.innerHTML=`<div class="info-banner">${esc(col)} has ${vals.length} distinct values &mdash; too many to list. Use the &ldquo;Exclude negative codes&rdquo; button or the range boxes above.</div>`;
+  } else {
+    list.innerHTML=`<div class="excl-grid">${vals.map(v=>{
+      const off=isExcluded(col,v.value);
+      return `<label class="excl-item${off?' off':''}"><input type="checkbox" ${off?'':'checked'} onchange="toggleExclusion(${JSON.stringify(v.value).replace(/"/g,'&quot;')},this.checked)"><span>${esc(v.value)}</span><span class="cnt">${v.count}</span></label>`;
+    }).join('')}</div>`;
+  }
+  const dropped=exclList(col);
+  const nDropped=DATA.filter(r=>!isMissing(r[col])&&isExcluded(col,r[col])).length;
+  note.innerHTML=dropped.length
+    ? `<div class="excl-summary"><strong>${dropped.length} value(s) excluded for ${esc(col)}</strong>, removing ${nDropped} case(s) from every analysis that uses this variable: ${dropped.map(d=>`<code>${esc(d)}</code>`).join(' ')}</div>`
+    : `<div class="field-note" style="margin:10px 0 0">All values are currently included for ${esc(col)}.</div>`;
+  renderExclSummary();
+}
+
+function toggleExclusion(value,include){
+  const col=exclTarget();
+  if(!col)return;
+  if(!EXCLUDED[col])EXCLUDED[col]=new Set();
+  if(include)EXCLUDED[col].delete(String(value)); else EXCLUDED[col].add(String(value));
+  if(!EXCLUDED[col].size)delete EXCLUDED[col];
+  renderExclusions();
+  if(document.getElementById('desc-results').innerHTML.trim())runDescriptives();
+}
+
+function exclSetAll(include){
+  const col=exclTarget();if(!col)return;
+  if(!include&&TYPES[col]==='numeric'&&!confirm('This drops every value of '+col+', leaving nothing to analyze. Continue?'))return;
+  if(include)delete EXCLUDED[col];
+  else EXCLUDED[col]=new Set(distinctValues(col).map(v=>v.value));
+  renderExclusions();
+  if(document.getElementById('desc-results').innerHTML.trim())runDescriptives();
+}
+
+function exclNegatives(){
+  const col=exclTarget();if(!col)return;
+  const neg=distinctValues(col).filter(v=>leadingNumber(v.value)<0).map(v=>v.value);
+  if(!neg.length){alert('No negative values or codes found in '+col+'.');return}
+  if(!EXCLUDED[col])EXCLUDED[col]=new Set();
+  neg.forEach(v=>EXCLUDED[col].add(v));
+  renderExclusions();
+  if(document.getElementById('desc-results').innerHTML.trim())runDescriptives();
+}
+
+function exclApplyRange(){
+  const col=exclTarget();if(!col)return;
+  const lo=parseFloat(document.getElementById('excl-min').value);
+  const hi=parseFloat(document.getElementById('excl-max').value);
+  if(isNaN(lo)&&isNaN(hi)){alert('Enter a lower bound, an upper bound, or both.');return}
+  const drop=distinctValues(col).filter(v=>{
+    const n=leadingNumber(v.value);
+    if(isNaN(n))return false;
+    return (!isNaN(lo)&&n<lo)||(!isNaN(hi)&&n>hi);
+  }).map(v=>v.value);
+  if(!EXCLUDED[col])EXCLUDED[col]=new Set();
+  drop.forEach(v=>EXCLUDED[col].add(v));
+  if(!EXCLUDED[col].size)delete EXCLUDED[col];
+  renderExclusions();
+  if(document.getElementById('desc-results').innerHTML.trim())runDescriptives();
+}
+
+function exclApplyValues(){
+  const col=exclTarget();if(!col)return;
+  const box=document.getElementById('excl-vals');
+  const wanted=box.value.split(',').map(x=>x.trim()).filter(Boolean);
+  if(!wanted.length){alert('Type one or more values, separated by commas.');return}
+  const present=distinctValues(col);
+  const matched=[],missed=[];
+  wanted.forEach(w=>{
+    const hits=present.filter(v=>v.value===w||parseFloat(v.value)===parseFloat(w));
+    if(hits.length)hits.forEach(h=>matched.push(h.value)); else missed.push(w);
+  });
+  if(!matched.length){alert('None of those values occur in '+col+'.');return}
+  if(!EXCLUDED[col])EXCLUDED[col]=new Set();
+  matched.forEach(v=>EXCLUDED[col].add(v));
+  box.value='';
+  renderExclusions();
+  if(missed.length)alert('Excluded '+matched.length+' value(s). Not found in '+col+': '+missed.join(', '));
+  if(document.getElementById('desc-results').innerHTML.trim())runDescriptives();
+}
+
+function clearAllExclusions(){EXCLUDED={};renderExclusions();}
+
+function renderExclSummary(){
+  const box=document.getElementById('exclSummary');if(!box)return;
+  const cols=exclActive();
+  if(!cols.length){box.style.display='none';return}
+  box.style.display='block';
+  box.innerHTML=`<strong>User-defined missing values are in force.</strong> These are ignored by every analysis and graph:<br>`+
+    cols.map(c=>`&bull; <strong>${esc(c)}</strong>: ${exclList(c).map(v=>`<code>${esc(v)}</code>`).join(' ')}`).join('<br>')+
+    `<br><button class="sm amber" style="margin-top:9px" onclick="clearAllExclusions()">Clear all exclusions</button>`;
+}
+
+// A short banner so students never forget an exclusion is silently at work.
+function exclBanner(cols){
+  const act=cols.filter(c=>c&&exclList(c).length);
+  if(!act.length)return '';
+  return `<div class="missing-note">Excluded values in force: `+
+    act.map(c=>`<strong>${esc(c)}</strong> (${exclList(c).map(v=>esc(v)).join(', ')})`).join('; ')+
+    `. Change these on the Descriptive stats tab.</div>`;
+}
+
+// ---------------------------------------------------------------
+// SCATTER PLOT
+// ---------------------------------------------------------------
+function drawScatter(){
+  const el=document.getElementById('sc-results');
+  if(!DATA.length){el.innerHTML=noData();return}
+  const xCol=pickVar('sc-x'),yCol=pickVar('sc-y'),grpCol=pickVar('sc-group');
+  if(xCol===null){el.innerHTML=badVar('sc-x','numeric variable');return}
+  if(yCol===null){el.innerHTML=badVar('sc-y','numeric variable');return}
+  if(grpCol===null){el.innerHTML=badVar('sc-group','categorical variable');return}
+  if(xCol===yCol){el.innerHTML=noVars('Choose two different variables.');return}
+  const showFit=document.getElementById('sc-fit-chk').checked;
+  const showEq=document.getElementById('sc-eq-chk').checked;
+  const showBand=document.getElementById('sc-band-chk').checked&&showFit;
+  const jitter=document.getElementById('sc-jitter-chk').checked;
+  const customX=document.getElementById('sc-xlabel').value.trim();
+  const customY=document.getElementById('sc-ylabel').value.trim();
+  const customT=document.getElementById('sc-title').value.trim();
+
+  const rows=DATA.map(r=>({x:useNum(r,xCol),y:useNum(r,yCol),g:grpCol?useVal(r,grpCol):null}))
+                 .filter(p=>!isNaN(p.x)&&!isNaN(p.y)&&(!grpCol||p.g!==null));
+  if(rows.length<3){el.innerHTML=noVars('Need at least 3 complete cases to plot.');return}
+  const xs=rows.map(p=>p.x),ys=rows.map(p=>p.y),n=xs.length;
+  const mx=avg(xs),my=avg(ys),sx=sd(xs),sy=sd(ys);
+  const cov=xs.reduce((a,x,i)=>a+(x-mx)*(ys[i]-my),0)/(n-1);
+  const r=(sx>0&&sy>0)?cov/(sx*sy):NaN;
+  const slope=(sx>0)?cov/(sx*sx):NaN, intercept=my-slope*mx;
+  const t=(isFinite(r)&&Math.abs(r)<1)?r*Math.sqrt(n-2)/Math.sqrt(1-r*r):NaN;
+  const p=isFinite(t)?pFromT(t,n-2):NaN;
+  const sig=p<.05;
+  // Standard errors and 95% intervals for the fitted line.
+  const Sxx=xs.reduce((a,v)=>a+(v-mx)*(v-mx),0);
+  const ssRes=rows.reduce((a,pt)=>a+Math.pow(pt.y-(intercept+slope*pt.x),2),0);
+  const sErr=(n>2)?Math.sqrt(ssRes/(n-2)):NaN;             // residual standard error
+  const seSlope=(Sxx>0)?sErr/Math.sqrt(Sxx):NaN;
+  const seInt=(Sxx>0)?sErr*Math.sqrt(1/n+mx*mx/Sxx):NaN;
+  const tc=tCrit(n-2,.95);
+  const slopeLo=slope-tc*seSlope,slopeHi=slope+tc*seSlope;
+  const intLo=intercept-tc*seInt,intHi=intercept+tc*seInt;
+  const fitSe=x0=>(Sxx>0)?sErr*Math.sqrt(1/n+Math.pow(x0-mx,2)/Sxx):NaN;
+
+  const title=customT||`${yCol} by ${xCol}`;
+  const xLabel=customX||xCol, yLabel=customY||yCol;
+  el.innerHTML=`${exclBanner([xCol,yCol,grpCol])}
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px">
+      <h3 style="margin:0;border:none;padding:0">${esc(title)}</h3>
+      <button class="sm" onclick="exportChartJS(scatterChartRef,'scatter_plot')">&#11015; Export PNG</button>
+    </div>
+    <div style="position:relative;height:520px"><canvas id="scCanvas" role="img" aria-label="Scatter plot of ${esc(yCol)} against ${esc(xCol)}"></canvas></div>
+  </div>
+  <div class="stat-grid">
+    <div class="stat-box"><div class="lbl">Pearson r</div><div class="val">${fmt(r,3)}</div></div>
+    <div class="stat-box"><div class="lbl">r&sup2;</div><div class="val">${fmt(r*r,3)}</div></div>
+    <div class="stat-box"><div class="lbl">p-value</div><div class="val ${sig?'sig':'not-sig'}">${pVal(p)}</div></div>
+    <div class="stat-box"><div class="lbl">Slope</div><div class="val">${fmt(slope,3)}</div><div class="sub">95% CI ${fmt(slopeLo,3)} to ${fmt(slopeHi,3)}</div></div>
+    <div class="stat-box"><div class="lbl">Intercept</div><div class="val">${fmt(intercept,3)}</div><div class="sub">95% CI ${fmt(intLo,3)} to ${fmt(intHi,3)}</div></div>
+    <div class="stat-box"><div class="lbl">N plotted</div><div class="val">${n}</div></div>
+  </div>
+  <div class="result-text"><strong>Result:</strong> Across ${n} cases, ${esc(xCol)} and ${esc(yCol)} showed a
+    ${Math.abs(r)<.1?'negligible':Math.abs(r)<.3?'weak':Math.abs(r)<.5?'moderate':Math.abs(r)<.7?'strong':'very strong'}
+    ${r>=0?'positive':'negative'} linear relationship, r(${n-2})=${fmt(r,3)}, p${pRep(p)}, which was
+    <span class="${sig?'sig':'not-sig'}">${sig?'statistically significant':'not statistically significant'}</span>.
+    The least-squares line is <strong>${esc(yCol)} = ${fmt(intercept,3)} + ${fmt(slope,3)} &times; ${esc(xCol)}</strong>,
+    so each one-unit increase in ${esc(xCol)} is associated with a change of ${fmt(slope,3)} in ${esc(yCol)}
+    (95% CI [${fmt(slopeLo,3)}, ${fmt(slopeHi,3)}]).
+    ${esc(xCol)} accounts for ${fmt(r*r*100,1)}% of the variance in ${esc(yCol)}.
+    ${showBand?`The shaded band is the 95% confidence interval for the <em>mean</em> of ${esc(yCol)} at each value of ${esc(xCol)} &mdash; it shows how precisely the line itself is placed, not where individual cases fall.`:''}</div>`;
+
+  if(scatterChartRef){scatterChartRef.destroy();scatterChartRef=null}
+  const jx=jitter?(Math.max(...xs)-Math.min(...xs))/160:0;
+  const jy=jitter?(Math.max(...ys)-Math.min(...ys))/160:0;
+  const jit=(v,amt)=>amt?v+(Math.random()-.5)*amt*2:v;
+
+  const datasets=[];
+  if(grpCol){
+    const keys=catSort(new Set(rows.map(p=>p.g)));
+    keys.forEach((k,i)=>{
+      const col=GROUP_COLORS[i%GROUP_COLORS.length];
+      datasets.push({
+        label:String(k),
+        data:rows.filter(p=>p.g===k).map(p=>({x:jit(p.x,jx),y:jit(p.y,jy)})),
+        backgroundColor:col+'B3',borderColor:col,borderWidth:1,
+        pointStyle:GROUP_SHAPES[Math.floor(i/GROUP_COLORS.length)%GROUP_SHAPES.length],
+        pointRadius:3.6,pointHoverRadius:6,type:'scatter',order:3});
+    });
+  } else {
+    datasets.push({label:yCol,data:rows.map(p=>({x:jit(p.x,jx),y:jit(p.y,jy)})),
+      backgroundColor:COLORS[0]+'88',borderColor:COLORS[0],pointRadius:3,pointHoverRadius:5,type:'scatter',order:3});
+  }
+  if(showFit&&isFinite(slope)){
+    const lo=Math.min(...xs),hi=Math.max(...xs);
+    // With several bright group colours on the plot, an amber line reads as another
+    // group, so the fit goes near-black whenever the points are coloured by group.
+    const lineCol=grpCol?'#16222b':'#b07d28';
+    if(showBand&&isFinite(sErr)&&Sxx>0){
+      const STEPS=64,band=[];
+      for(let i=0;i<=STEPS;i++){
+        const x0=lo+(hi-lo)*i/STEPS,yh=intercept+slope*x0,e=tc*fitSe(x0);
+        band.push({x:x0,up:yh+e,dn:yh-e});
+      }
+      // fill:'+1' fills down to the next dataset, so upper must come first.
+      datasets.push({label:'95% CI for the line',type:'line',showLine:true,
+        data:band.map(b=>({x:b.x,y:b.up})),
+        borderColor:'rgba(22,34,43,.28)',borderWidth:1,borderDash:[4,3],
+        backgroundColor:'rgba(22,34,43,.13)',fill:'+1',
+        pointStyle:'rect',pointRadius:0,pointHitRadius:0,order:2});
+      datasets.push({label:'__ci_lower__',type:'line',showLine:true,
+        data:band.map(b=>({x:b.x,y:b.dn})),
+        borderColor:'rgba(22,34,43,.28)',borderWidth:1,borderDash:[4,3],
+        fill:false,pointRadius:0,pointHitRadius:0,order:2});
+    }
+    datasets.push({label:'Regression line',type:'line',showLine:true,
+      data:[{x:lo,y:intercept+slope*lo},{x:hi,y:intercept+slope*hi}],
+      borderColor:lineCol,borderWidth:3,pointStyle:'line',pointRadius:0,pointHitRadius:0,fill:false,order:1});
+  }
+  const eqText=`y = ${fmt(intercept,2)} + ${fmt(slope,3)}x    r = ${fmt(r,3)}   r² = ${fmt(r*r,3)}   n = ${n}`;
+  const eqPlugin={id:'eqLabel',afterDraw(chart){
+    if(!showEq)return;
+    const c=chart.ctx,a=chart.chartArea;
+    c.save();c.font='13px sans-serif';
+    const w=c.measureText(eqText).width+14;
+    c.fillStyle='rgba(255,255,255,.9)';c.strokeStyle='#d3dde1';
+    c.fillRect(a.left+8,a.top+8,w,24);c.strokeRect(a.left+8,a.top+8,w,24);
+    c.fillStyle='#0b4c50';c.textBaseline='middle';c.fillText(eqText,a.left+15,a.top+20);
+    c.restore();
+  }};
+  scatterChartRef=new Chart(document.getElementById('scCanvas').getContext('2d'),{
+    type:'scatter',
+    data:{datasets:datasets},
+    options:{responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{display:!!grpCol||showFit,position:'bottom',
+          labels:{usePointStyle:true,boxWidth:10,padding:14,
+            filter:item=>item.text!=='__ci_lower__'}},
+        tooltip:{filter:c=>c.dataset.label!=='__ci_lower__',
+          callbacks:{label:c=>`${xLabel}: ${c.parsed.x}, ${yLabel}: ${c.parsed.y}`}}},
+      scales:{x:{type:'linear',title:{display:true,text:xLabel}},
+              y:{title:{display:true,text:yLabel}}}},
+    plugins:[eqPlugin]
+  });
+}
+
+function showDataInfo(name){
+  document.getElementById('dataInfo').style.display='block';
+  const mis=totalMissing();
+  document.getElementById('dataStats').innerHTML=`
+    <div class="stat-box"><div class="lbl">File</div><div class="val" style="font-size:12px">${esc(name)}</div></div>
+    <div class="stat-box"><div class="lbl">Rows</div><div class="val">${DATA.length}</div></div>
+    <div class="stat-box"><div class="lbl">Variables</div><div class="val">${HEADERS.length}</div></div>
+    <div class="stat-box"><div class="lbl">Numeric</div><div class="val">${numericCols().length}</div></div>
+    <div class="stat-box"><div class="lbl">Categorical</div><div class="val">${catCols().length}</div></div>
+    <div class="stat-box"><div class="lbl">Missing cells</div><div class="val" style="${mis>0?'color:#BA7517':''}">${mis}</div></div>`;
+  document.getElementById('varTags').innerHTML=HEADERS.map(h=>`<span class="tag ${TYPES[h]}">${esc(h)}${TYPES[h]==='categorical'?` (${CAT_COUNTS[h]})`:''}` + `</span>`).join('');
+  const mn2=document.getElementById('missingNote');
+  if(mis>0){mn2.style.display='block';mn2.textContent=`${mis} missing cell(s) detected. Each analysis uses pairwise deletion.`}else{mn2.style.display='none'}
+  const cols=HEADERS.slice(0,8),preview=DATA.slice(0,10);
+  document.getElementById('previewTable').innerHTML=`<thead><tr>${cols.map(h=>`<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${preview.map(r=>`<tr>${cols.map(h=>`<td style="${isMissing(r[h])?'color:#BA7517;font-style:italic':''}">${isMissing(r[h])?'missing':esc(r[h])}</td>`).join('')}</tr>`).join('')}</tbody>`;
+}
+
+function noData(){return`<div class="info-banner">Please upload a dataset first.</div>`}
+function noVars(msg){return`<div class="warn-banner">${msg}</div>`}
+function getNumVals(col){return DATA.map(r=>useNum(r,col)).filter(v=>!isNaN(v))}
+function getVals(col){return DATA.map(r=>useVal(r,col)).filter(v=>v!==null)}
+function avg(a){return a.reduce((s,v)=>s+v,0)/a.length}
+function vari(a){const m=avg(a);return a.reduce((s,v)=>s+(v-m)**2,0)/(a.length-1)}
+function sd(a){return Math.sqrt(vari(a))}
+// "-9 Not in wave" reads as -9; that is how these codes are written in survey data.
+function leadingNumber(v){const m=String(v).trim().match(/^-?\d+(\.\d+)?/);return m?parseFloat(m[0]):NaN}
+function med(a){const s=[...a].sort((x,y)=>x-y),m=Math.floor(s.length/2);return s.length%2?s[m]:(s[m-1]+s[m])/2}
+// Linear-interpolation quantile (the "type 7" definition used by R, numpy and SPSS).
+function quantile(a,p){
+  const s=[...a].sort((x,y)=>x-y),n=s.length;
+  if(!n)return NaN;
+  if(n===1)return s[0];
+  const h=(n-1)*p,lo=Math.floor(h),hi=Math.ceil(h);
+  return s[lo]+(h-lo)*(s[hi]-s[lo]);
+}
+function q1f(a){return quantile(a,.25)}
+function q3f(a){return quantile(a,.75)}
+function iqr(a){return q3f(a)-q1f(a)}
+// Mean after removing the lowest and highest `prop` of the data (SPSS reports 5%).
+function trimmedMean(a,prop){
+  const s=[...a].sort((x,y)=>x-y),n=s.length,k=Math.floor(n*prop);
+  const t=s.slice(k,n-k);
+  return t.length?avg(t):NaN;
+}
+// G1 skewness and G2 excess kurtosis — the sample-adjusted forms SPSS and Excel report.
+function skewness(a){
+  const n=a.length;if(n<3)return NaN;
+  const m=avg(a),sdv=sd(a);if(!(sdv>0))return NaN;
+  const s3=a.reduce((t,v)=>t+((v-m)/sdv)**3,0);
+  return n/((n-1)*(n-2))*s3;
+}
+function seSkew(n){return n<3?NaN:Math.sqrt(6*n*(n-1)/((n-2)*(n+1)*(n+3)))}
+function kurtosis(a){
+  const n=a.length;if(n<4)return NaN;
+  const m=avg(a),sdv=sd(a);if(!(sdv>0))return NaN;
+  const s4=a.reduce((t,v)=>t+((v-m)/sdv)**4,0);
+  return n*(n+1)/((n-1)*(n-2)*(n-3))*s4 - 3*(n-1)*(n-1)/((n-2)*(n-3));
+}
+function seKurt(n){return n<4?NaN:2*seSkew(n)*Math.sqrt((n*n-1)/((n-3)*(n+5)))}
+// Categories sort by name, but a leading code number sorts numerically so that
+// "2 Separated" comes before "10 Other" rather than after it.
+function catCompare(a,b){
+  const na=leadingNumber(a),nb=leadingNumber(b);
+  if(!isNaN(na)&&!isNaN(nb)&&na!==nb)return na-nb;
+  return String(a).localeCompare(String(b),undefined,{numeric:true,sensitivity:'base'});
+}
+function catSort(arr){return [...arr].sort(catCompare)}
+function fmt(n,d=3){return typeof n==='number'&&isFinite(n)?n.toFixed(d):n}
+// APA-style p-values: no leading zero, and "< .001" below the reporting floor.
+function pVal(p){return !isFinite(p)?'n/a':p<.001?'< .001':fmt(p,3).replace(/^0\./,'.').replace(/^-0\./,'-.')}
+// Same value phrased for running text: "p < .001" or "p = .036"
+function pRep(p){return p<.001?' < .001':' = '+pVal(p)}
+
+function lgamma(z){
+  if(z<.5)return Math.log(Math.PI/Math.sin(Math.PI*z))-lgamma(1-z);
+  z-=1;let x=.99999999999980993;
+  [676.5203681218851,-1259.1392167224028,771.32342877765313,-176.61502916214059,12.507343278686905,-.13857109526572012,9.9843695780195716e-6,1.5056327351493116e-7].forEach((c,i)=>x+=c/(z+i+1));
+  const t=z+7.5;return .5*Math.log(2*Math.PI)+(z+.5)*Math.log(t)-t+Math.log(x);
+}
+// Modified Lentz continued fraction for the incomplete beta (Numerical Recipes 6.4).
+function betacf(a,b,x){
+  const MAXIT=300,EPS=3e-16,FPMIN=1e-300;
+  const qab=a+b,qap=a+1,qam=a-1;
+  let c=1,d=1-qab*x/qap;
+  if(Math.abs(d)<FPMIN)d=FPMIN;
+  d=1/d;let h=d;
+  for(let m=1;m<=MAXIT;m++){
+    const m2=2*m;
+    let aa=m*(b-m)*x/((qam+m2)*(a+m2));
+    d=1+aa*d;if(Math.abs(d)<FPMIN)d=FPMIN;
+    c=1+aa/c;if(Math.abs(c)<FPMIN)c=FPMIN;
+    d=1/d;h*=d*c;
+    aa=-(a+m)*(qab+m)*x/((a+m2)*(qap+m2));
+    d=1+aa*d;if(Math.abs(d)<FPMIN)d=FPMIN;
+    c=1+aa/c;if(Math.abs(c)<FPMIN)c=FPMIN;
+    d=1/d;const del=d*c;h*=del;
+    if(Math.abs(del-1)<EPS)break;
+  }
+  return h;
+}
+// Regularized incomplete beta I_x(a,b).
+function betaInc(x,a,b){
+  if(!isFinite(x)||!isFinite(a)||!isFinite(b)||a<=0||b<=0)return NaN;
+  if(x<=0)return 0;if(x>=1)return 1;
+  const bt=Math.exp(lgamma(a+b)-lgamma(a)-lgamma(b)+a*Math.log(x)+b*Math.log(1-x));
+  return x<(a+1)/(a+b+2) ? bt*betacf(a,b,x)/a : 1-bt*betacf(b,a,1-x)/b;
+}
+// Two-tailed p for Student's t.
+function pFromT(t,df){
+  if(!isFinite(t)||!isFinite(df)||df<=0)return NaN;
+  return betaInc(df/(df+t*t),df/2,.5);
+}
+// Critical t for a two-tailed interval, found by bisection on the p-value
+// (pFromT is monotone decreasing in |t|, so this converges quickly and exactly).
+function tCrit(df,conf){
+  if(!isFinite(df)||df<=0)return NaN;
+  const target=1-(conf===undefined?0.95:conf);
+  let lo=0,hi=1000;
+  for(let i=0;i<200;i++){
+    const mid=(lo+hi)/2;
+    if(pFromT(mid,df)>target)lo=mid; else hi=mid;
+  }
+  return (lo+hi)/2;
+}
+
+// Upper-tail p for F.
+function fPval(f,d1,d2){
+  if(!isFinite(f)||f<=0)return 1;
+  if(d1<=0||d2<=0)return NaN;
+  return betaInc(d2/(d2+d1*f),d2/2,d1/2);
+}
+// Regularized upper incomplete gamma Q(a,x), continued fraction (converges for x >= a+1).
+function gammaQcf(a,x){
+  const MAXIT=300,EPS=3e-16,FPMIN=1e-300;
+  let b=x+1-a,c=1/FPMIN,d=1/b,h=d;
+  for(let i=1;i<=MAXIT;i++){
+    const an=-i*(i-a);
+    b+=2;
+    d=an*d+b;if(Math.abs(d)<FPMIN)d=FPMIN;
+    c=b+an/c;if(Math.abs(c)<FPMIN)c=FPMIN;
+    d=1/d;const del=d*c;h*=del;
+    if(Math.abs(del-1)<EPS)break;
+  }
+  return Math.exp(-x+a*Math.log(x)-lgamma(a))*h;
+}
+// Regularized lower incomplete gamma P(a,x), series (converges for x < a+1).
+function gammaPser(a,x){
+  let ap=a,sum=1/a,del=sum;
+  for(let n=1;n<=300;n++){ap++;del*=x/ap;sum+=del;if(Math.abs(del)<Math.abs(sum)*3e-16)break}
+  return sum*Math.exp(-x+a*Math.log(x)-lgamma(a));
+}
+// Upper-tail p for chi-square.
+function chiPval(chi,df){
+  if(!isFinite(chi)||chi<=0)return 1;
+  if(df<=0)return NaN;
+  const a=df/2,x=chi/2;
+  return x<a+1 ? 1-gammaPser(a,x) : gammaQcf(a,x);
+}
+
+function canvasToWhitePNG(canvas,filename){
+  const tmp=document.createElement('canvas');
+  tmp.width=canvas.width;tmp.height=canvas.height;
+  const ctx=tmp.getContext('2d');
+  ctx.fillStyle='#ffffff';ctx.fillRect(0,0,tmp.width,tmp.height);
+  ctx.drawImage(canvas,0,0);
+  const link=document.createElement('a');
+  link.download=filename+'.png';link.href=tmp.toDataURL('image/png');link.click();
+}
+function exportCanvas(canvasId,filename){
+  const canvas=document.getElementById(canvasId);
+  if(!canvas){alert('Draw the plot first.');return}
+  canvasToWhitePNG(canvas,filename);
+}
+function exportChartJS(ref,filename){
+  if(!ref||!ref.canvas){alert('Draw the plot first.');return}
+  canvasToWhitePNG(ref.canvas,filename);
+}
+
+const COLORS=['#0d7377','#1a4a6a','#b07d28','#1a6a2a','#7a2a1a','#4a1a6a','#3f7f8f','#6a4a1a'];
+if(window.Chart){Chart.defaults.font.size=13;Chart.defaults.font.family="system-ui,sans-serif";Chart.defaults.color='#4f5d65';}
+const COLORS_ALPHA=COLORS.map(c=>c+'88');
+// Grouped scatter plots need hues that separate at a glance, including for
+// colour-blind readers, so they use the Okabe-Ito palette rather than the
+// tonal house colours. Point shapes vary too, so groups differ by more than hue.
+const GROUP_COLORS=['#0072B2','#D55E00','#009E73','#CC79A7','#8C4FCF','#56B4E9','#B8860B','#333333'];
+const GROUP_SHAPES=['circle','triangle','rect','rectRot','star','cross','rectRounded','crossRot'];
+
+function setHistMode(mode){
+  histMode=mode;
+  ['freq','pct'].forEach(m=>document.getElementById('hist-'+m+'-btn').classList.toggle('active',m===mode));
+}
+function setChiPct(mode){
+  chiPct=mode;
+  ['none','row','col','total'].forEach(m=>document.getElementById('chi-pct-'+m).classList.toggle('active',m===mode));
+  if(document.getElementById('chi-results').innerHTML.trim())runChiSquare();
+}
+function setBarMode(mode){
+  barMode=mode;
+  ['freq','pct','mean'].forEach(m=>document.getElementById('bar-'+m+'-btn').classList.toggle('active',m===mode));
+  const numSel=document.getElementById('bar-num');
+  numSel.style.opacity=mode==='mean'?'1':'0.4';numSel.disabled=mode!=='mean';
+}
+
+// Sturges' rule: k = ceil(log2 n) + 1 — the default bin count in SPSS and R's hist().
+function sturgesBins(n){return n>0?Math.max(2,Math.min(50,Math.ceil(Math.log2(n))+1)):10}
+
+// Keep the bin box showing the Sturges value while "Auto" is ticked.
+function syncHistBins(){
+  const auto=document.getElementById('hist-auto-chk'),box=document.getElementById('hist-bins');
+  if(!auto||!box)return;
+  box.disabled=auto.checked;
+  box.style.opacity=auto.checked?'.6':'1';
+  if(auto.checked){
+    const varCol=(document.getElementById('hist-var')||{}).value;
+    const n=(varCol&&HEADERS.includes(varCol))?getNumVals(varCol).length:0;
+    if(n)box.value=sturgesBins(n);
+  }
+}
+
+function makeBins(vals,nBins){
+  const minV=Math.min(...vals),maxV=Math.max(...vals);
+  const binW=(maxV-minV)/nBins||1;
+  const bins=Array.from({length:nBins},(_,i)=>({lo:minV+i*binW,hi:minV+(i+1)*binW,count:0}));
+  bins[bins.length-1].hi=maxV+1e-10;
+  vals.forEach(v=>{
+    const idx=Math.min(Math.floor((v-minV)/binW),nBins-1);
+    if(idx>=0)bins[idx].count++;
+  });
+  return{bins,binW,minV,maxV};
+}
+
+// Skewness and kurtosis belong next to the picture of the distribution, so the
+// student can check whether the numbers match what they can see.
+function shapePanel(varCol,groups,groupKeys,grpCol){
+  const describeSkew=x=>!isFinite(x)?'undefined':Math.abs(x)<.5?'roughly symmetric':Math.abs(x)<1?'moderately skewed':'highly skewed';
+  const skewDir=x=>x>0?'to the right (a longer upper tail)':'to the left (a longer lower tail)';
+  const describeKurt=x=>!isFinite(x)?'undefined':Math.abs(x)<.5?'close to normal in peakedness':x>0?'more peaked than a normal curve, with heavier tails':'flatter than a normal curve, with lighter tails';
+
+  const all=[].concat(...groupKeys.map(k=>groups[k]));
+  const sk=skewness(all),ku=kurtosis(all),ses=seSkew(all.length),sek=seKurt(all.length);
+  const zs=isFinite(sk)&&ses?sk/ses:NaN, zk=isFinite(ku)&&sek?ku/sek:NaN;
+  const big=Math.abs(zs)>1.96||Math.abs(zk)>1.96;
+
+  const perGroup=(grpCol&&groupKeys.length>1)?`
+    <div style="overflow-x:auto"><table>
+      <thead><tr><th>${esc(grpCol)}</th><th>n</th><th>Mean</th><th class="median-cell">Median</th><th>Skewness</th><th>SE</th><th>Kurtosis</th><th>SE</th></tr></thead>
+      <tbody>${groupKeys.map(gk=>{
+        const g=groups[gk],gs=skewness(g),gk2=kurtosis(g);
+        return `<tr><td class="rowlabel">${esc(gk)}</td><td>${g.length}</td><td>${fmt(avg(g),2)}</td>
+          <td class="median-cell">${fmt(med(g),2)}</td><td>${fmt(gs,3)}</td><td>${fmt(seSkew(g.length),3)}</td>
+          <td>${fmt(gk2,3)}</td><td>${fmt(seKurt(g.length),3)}</td></tr>`;
+      }).join('')}</tbody>
+      <tfoot><tr class="tfoot-row"><td>All cases</td><td>${all.length}</td><td>${fmt(avg(all),2)}</td><td>${fmt(med(all),2)}</td>
+        <td>${fmt(sk,3)}</td><td>${fmt(ses,3)}</td><td>${fmt(ku,3)}</td><td>${fmt(sek,3)}</td></tr></tfoot>
+    </table></div>`
+  :`
+    <div class="stat-grid">
+      <div class="stat-box"><div class="lbl">Skewness</div><div class="val">${fmt(sk,3)}</div><div class="sub">SE ${fmt(ses,3)}${isFinite(zs)?' &middot; z '+fmt(zs,2):''}</div></div>
+      <div class="stat-box"><div class="lbl">Kurtosis</div><div class="val">${fmt(ku,3)}</div><div class="sub">SE ${fmt(sek,3)}${isFinite(zk)?' &middot; z '+fmt(zk,2):''}</div></div>
+      <div class="stat-box"><div class="lbl">Mean</div><div class="val">${fmt(avg(all),2)}</div></div>
+      <div class="stat-box"><div class="lbl">Median</div><div class="val">${fmt(med(all),2)}</div></div>
+      <div class="stat-box"><div class="lbl">N</div><div class="val">${all.length}</div></div>
+    </div>`;
+
+  return `<div class="card"><h3>Distribution shape${grpCol&&groupKeys.length>1?` by ${esc(grpCol)}`:''}</h3>
+    ${perGroup}
+    <div class="result-text" style="margin-top:12px"><strong>Reading the shape:</strong> taking all cases together, ${esc(varCol)} is
+      <strong>${describeSkew(sk)}</strong>${isFinite(sk)&&Math.abs(sk)>=.5?` ${skewDir(sk)}`:''}
+      (skewness ${fmt(sk,3)}, SE ${fmt(ses,3)}${isFinite(zs)?`, z = ${fmt(zs,2)}`:''}), and
+      ${describeKurt(ku)} (kurtosis ${fmt(ku,3)}, SE ${fmt(sek,3)}${isFinite(zk)?`, z = ${fmt(zk,2)}`:''}).
+      ${(()=>{ // judge "close" against the spread, not in raw units
+        const m=avg(all),md=med(all),sdv=sd(all),gap=m-md;
+        if(!isFinite(gap)||!(sdv>0))return '';
+        if(Math.abs(gap)<.2*sdv)return `The mean (${fmt(m,2)}) and median (${fmt(md,2)}) are close together, as they are in a symmetric distribution.`;
+        return `The mean (${fmt(m,2)}) sits ${gap>0?'above':'below'} the median (${fmt(md,2)}), which is what a ${gap>0?'longer upper':'longer lower'} tail does to the average.`;
+      })()}
+      ${big?`Both z values are large, but with ${all.length} cases even a trivial departure from normality produces a big z &mdash; so trust the shape of the bars above more than the z values.`:`Both values are within about two standard errors of zero, which is consistent with normality.`}
+      Skewness and kurtosis use the sample-adjusted formulas (G1 and G2) that SPSS reports; kurtosis is given in excess form, so 0 means normal.</div>
+  </div>`;
+}
+
+function drawHistogram(){
+  if(!DATA.length){document.getElementById('hist-results').innerHTML=noData();return}
+  const varCol=pickVar('hist-var'),grpCol=pickVar('hist-group');
+  if(varCol===null||!varCol){document.getElementById('hist-results').innerHTML=badVar('hist-var','numeric variable');return}
+  if(grpCol===null){document.getElementById('hist-results').innerHTML=badVar('hist-group','categorical variable');return}
+  const autoBins=document.getElementById('hist-auto-chk').checked;
+  const allForN=getNumVals(varCol);
+  if(autoBins)document.getElementById('hist-bins').value=sturgesBins(allForN.length);
+  const nBins=Math.max(2,Math.min(50,parseInt(document.getElementById('hist-bins').value)||sturgesBins(allForN.length)));
+  const overlay=document.getElementById('hist-overlay-chk').checked;
+  const customX=document.getElementById('hist-xlabel').value.trim();
+  const customY=document.getElementById('hist-ylabel').value.trim();
+  const customT=document.getElementById('hist-title').value.trim();
+  const el=document.getElementById('hist-results');
+  if(!varCol){el.innerHTML=noVars('No numeric variable selected.');return}
+
+  if(histChartRef){histChartRef.destroy();histChartRef=null}
+
+  const allVals=getNumVals(varCol);
+  if(allVals.length<3){el.innerHTML=noVars('Need at least 3 valid values.');return}
+
+  const globalMin=Math.min(...allVals),globalMax=Math.max(...allVals);
+  const binW=(globalMax-globalMin)/nBins||1;
+
+  let groups={};
+  if(grpCol){
+    DATA.forEach(r=>{
+      const g=useVal(r,grpCol),v=useNum(r,varCol);
+      if(g!==null&&!isNaN(v)){if(!groups[g])groups[g]=[];groups[g].push(v)}
+    });
+  } else {
+    groups={[varCol]:allVals};
+  }
+  const groupKeys=catSort(Object.keys(groups));
+  const title=customT||(grpCol?`${varCol} by ${grpCol}`:varCol);
+  const xLabel=customX||varCol;
+  const yLabel=customY||(histMode==='pct'?'Percentage (%)':'Frequency');
+
+  const binEdges=Array.from({length:nBins+1},(_,i)=>globalMin+i*binW);
+  const binLabels=binEdges.slice(0,-1).map((lo,i)=>{
+    const hi=binEdges[i+1];
+    return `${lo.toFixed(1)}–${hi.toFixed(1)}`;
+  });
+
+  const datasets=groupKeys.map((gk,gi)=>{
+    const vals=groups[gk];
+    const counts=Array(nBins).fill(0);
+    vals.forEach(v=>{
+      const idx=Math.min(Math.floor((v-globalMin)/binW),nBins-1);
+      if(idx>=0)counts[idx]++;
+    });
+    const total=vals.length;
+    const data=histMode==='pct'?counts.map(c=>parseFloat((c/total*100).toFixed(2))):counts;
+    return{
+      label:gk,data,
+      backgroundColor:COLORS_ALPHA[gi%COLORS.length],
+      borderColor:COLORS[gi%COLORS.length],
+      borderWidth:1.5,
+      barPercentage:overlay?1.0:0.85,
+      categoryPercentage:overlay?1.0:0.9
+    };
+  });
+
+  el.innerHTML=`${exclBanner([varCol,grpCol])}<div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+      <h3>${esc(title)}</h3>
+      <button class="sm" onclick="exportChartJS(histChartRef,'histogram')">&#11015; Export PNG</button>
+    </div>
+    <div style="position:relative;height:450px"><canvas id="histCanvas" role="img" aria-label="Histogram of ${esc(varCol)}"></canvas></div>
+    ${groupKeys.length>1?`<div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:12px;font-size:12px;color:#56636b">${groupKeys.map((gk,gi)=>`<span style="display:flex;align-items:center;gap:5px"><span style="width:10px;height:10px;border-radius:2px;background:${COLORS[gi%COLORS.length]};display:inline-block"></span>${esc(gk)}</span>`).join('')}</div>`:''}
+    <div style="margin-top:12px;font-size:12px;color:#8b99a1">Bins: ${nBins}${autoBins?" (Sturges' rule: ceil(log\u2082 "+allForN.length+") + 1)":' (set by hand)'} &nbsp;|&nbsp; Bin width: ${binW.toFixed(2)} &nbsp;|&nbsp; N: ${allVals.length}${grpCol?' (all groups)':''}</div>
+  </div>
+  ${shapePanel(varCol,groups,groupKeys,grpCol)}`;
+
+  const ctx=document.getElementById('histCanvas').getContext('2d');
+  histChartRef=new Chart(ctx,{
+    type:'bar',
+    data:{labels:binLabels,datasets},
+    options:{
+      responsive:true,maintainAspectRatio:false,
+      plugins:{
+        legend:{display:groupKeys.length>1,position:'top',labels:{font:{size:12},boxWidth:12,padding:16}},
+        tooltip:{callbacks:{
+          title:items=>'Range: '+items[0].label,
+          label:item=>{const v=item.parsed.y;return(item.dataset.label!==varCol?item.dataset.label+': ':'')+v+(histMode==='pct'?'%':' cases')}
+        }}
+      },
+      scales:{
+        x:{title:{display:true,text:xLabel},ticks:{maxRotation:45,font:{size:11}},grid:{display:false}},
+        y:{beginAtZero:true,title:{display:true,text:yLabel}}
+      },
+      interaction:{mode:'index',intersect:false},
+      ...(overlay&&groupKeys.length>1?{}:{barPercentage:0.9,categoryPercentage:0.9})
+    }
+  });
+}
+
+// Bivariate descriptives: one row per group, with the usual summary statistics.
+// A numeric variable gets means; a categorical one gets a crosstab of percentages.
+function bivariateDescriptives(col,grpCol){
+  const numeric=TYPES[col]==='numeric'||numericLike(col);
+  const groups={};
+  DATA.forEach(r=>{
+    const g=useVal(r,grpCol);if(g===null)return;
+    const raw=useVal(r,col);if(raw===null)return;
+    if(numeric){const v=useNum(r,col);if(isNaN(v))return;(groups[g]=groups[g]||[]).push(v)}
+    else (groups[g]=groups[g]||[]).push(raw);
+  });
+  const keys=catSort(Object.keys(groups)).filter(k=>groups[k].length>0);
+  if(!keys.length)return noVars('No complete cases for this pair of variables.');
+  const used=keys.reduce((a,k)=>a+groups[k].length,0);
+  const dropped=DATA.length-used;
+
+  if(!numeric){
+    // Categorical by categorical: column percentages within each group.
+    const levels=catSort(new Set([].concat(...keys.map(k=>groups[k]))));
+    return `${exclBanner([col,grpCol])}
+    <div class="card"><h3>${esc(col)} by ${esc(grpCol)} &mdash; counts and percentages within each group</h3>
+      <div style="overflow-x:auto"><table>
+        <thead><tr><th>${esc(col)}</th>${keys.map(k=>`<th>${esc(k)}</th>`).join('')}<th>Total</th></tr></thead>
+        <tbody>${levels.map(lv=>{
+          const tot=keys.reduce((a,k)=>a+groups[k].filter(v=>v===lv).length,0);
+          return `<tr><td class="rowlabel">${esc(lv)}</td>${keys.map(k=>{
+            const c=groups[k].filter(v=>v===lv).length;
+            return `<td>${c}<span class="pct-cell">${(c/groups[k].length*100).toFixed(1)}%</span></td>`;
+          }).join('')}<td>${tot}<span class="pct-cell">${(tot/used*100).toFixed(1)}%</span></td></tr>`;
+        }).join('')}</tbody>
+        <tfoot><tr class="tfoot-row"><td>Total</td>${keys.map(k=>`<td>${groups[k].length}</td>`).join('')}<td>${used}</td></tr></tfoot>
+      </table></div>
+      <div class="sub-note">Percentages are within each ${esc(grpCol)} group, so each column adds to 100%. For a significance test on this table, use the Chi-square tab.</div>
+    </div>
+    ${dropped>0?`<div class="missing-note">${dropped} case(s) excluded for missing or excluded values on ${esc(col)} or ${esc(grpCol)}.</div>`:''}`;
+  }
+
+  const grand=[].concat(...keys.map(k=>groups[k]));
+  const row=(label,v)=>{
+    const m=avg(v),s=sd(v),n=v.length,se=n?s/Math.sqrt(n):NaN,t=1.96;
+    const sv=[...v].sort((a,b)=>a-b);
+    return `<tr><td class="rowlabel">${esc(label)}</td><td>${n}</td><td>${fmt(m,2)}</td><td>${fmt(s,2)}</td>
+      <td>${fmt(se,3)}</td><td>${fmt(m-t*se,2)} to ${fmt(m+t*se,2)}</td>
+      <td class="median-cell">${fmt(med(v),2)}</td><td>${fmt(sv[0],2)}</td><td>${fmt(sv[sv.length-1],2)}</td>
+      <td>${fmt(iqr(v),2)}</td></tr>`;
+  };
+  const means=keys.map(k=>avg(groups[k]));
+  const hi=keys[means.indexOf(Math.max(...means))],lo=keys[means.indexOf(Math.min(...means))];
+  return `${exclBanner([col,grpCol])}
+  <div class="card"><h3>${esc(col)} by ${esc(grpCol)}</h3>
+    <div style="overflow-x:auto"><table>
+      <thead><tr><th>${esc(grpCol)}</th><th>n</th><th>Mean</th><th>SD</th><th>SE</th><th>95% CI for the mean</th>
+        <th class="median-cell">Median</th><th>Min</th><th>Max</th><th>IQR</th></tr></thead>
+      <tbody>${keys.map(k=>row(k,groups[k])).join('')}</tbody>
+      <tfoot><tr class="tfoot-row">${row('All groups',grand).replace('class="rowlabel"','').replace(/class="median-cell"/,'')}</tr></tfoot>
+    </table></div>
+    <div class="sub-note">The 95% interval uses the normal approximation (mean &plusmn; 1.96 &times; SE) and describes each group on its own; it is not a test of whether the groups differ. For that, use the
+      ${keys.length===2?'T-test':'One-way ANOVA'} tab.</div>
+  </div>
+  <div class="result-text"><strong>Result:</strong> Mean ${esc(col)} ranged from ${fmt(Math.min(...means),2)} in the <strong>${esc(lo)}</strong> group
+    to ${fmt(Math.max(...means),2)} in the <strong>${esc(hi)}</strong> group, across ${keys.length} groups and ${used} cases
+    (overall mean ${fmt(avg(grand),2)}, SD ${fmt(sd(grand),2)}). Whether that difference is larger than chance would produce is a question for the
+    ${keys.length===2?'T-test':'One-way ANOVA'} tab.</div>
+  ${dropped>0?`<div class="missing-note">${dropped} case(s) excluded for missing or excluded values on ${esc(col)} or ${esc(grpCol)}.</div>`:''}`;
+}
+
+function runDescriptives(){
+  if(!DATA.length){document.getElementById('desc-results').innerHTML=noData();return}
+  const el=document.getElementById('desc-results');
+  const col=pickVar('desc-var');
+  if(col===null||!col){el.innerHTML=badVar('desc-var','variable');return}
+  const grpCol=pickVar('desc-group');
+  if(grpCol===null){el.innerHTML=badVar('desc-group','categorical variable');return}
+  renderExclusions();
+  if(grpCol){
+    if(grpCol===col){el.innerHTML=noVars('Choose a different variable to group by.');return}
+    el.innerHTML=bivariateDescriptives(col,grpCol);
+    return;
+  }
+  const allRows=DATA.length;
+  const nExcluded=DATA.filter(r=>!isMissing(r[col])&&isExcluded(col,r[col])).length;
+  const exNote=nExcluded>0?`<div class="missing-note"><strong>${nExcluded} case(s) dropped by your value exclusions</strong> for ${esc(col)}: ${exclList(col).map(x=>esc(x)).join(', ')}. These are also ignored in every other analysis using this variable.</div>`:'';
+  if(TYPES[col]==='numeric'){
+    const v=getNumVals(col);const missing=allRows-v.length-nExcluded;
+    if(!v.length){el.innerHTML=noVars('No numeric values found.');return}
+    const s=[...v].sort((a,b)=>a-b);
+    const Q1=q1f(v),Q3=q3f(v);
+    el.innerHTML=`<div class="stat-grid">
+      <div class="stat-box"><div class="lbl">Valid N</div><div class="val">${v.length}</div><div class="sub">Missing: ${missing}${nExcluded?' &middot; excluded: '+nExcluded:''}</div></div>
+      <div class="stat-box"><div class="lbl">Mean</div><div class="val">${fmt(avg(v),2)}</div></div>
+      <div class="stat-box"><div class="lbl">5% trimmed mean</div><div class="val">${fmt(trimmedMean(v,.05),2)}</div></div>
+      <div class="stat-box"><div class="lbl">Std dev</div><div class="val">${fmt(sd(v),2)}</div></div>
+      <div class="stat-box"><div class="lbl">Variance</div><div class="val">${fmt(vari(v),2)}</div></div>
+      <div class="stat-box"><div class="lbl">Median</div><div class="val">${fmt(med(v),2)}</div></div>
+      <div class="stat-box"><div class="lbl">Min</div><div class="val">${fmt(s[0],2)}</div></div>
+      <div class="stat-box"><div class="lbl">Max</div><div class="val">${fmt(s[s.length-1],2)}</div></div>
+      <div class="stat-box"><div class="lbl">Range</div><div class="val">${fmt(s[s.length-1]-s[0],2)}</div></div>
+      <div class="stat-box"><div class="lbl">Q1</div><div class="val">${fmt(Q1,2)}</div></div>
+      <div class="stat-box"><div class="lbl">Q3</div><div class="val">${fmt(Q3,2)}</div></div>
+      <div class="stat-box"><div class="lbl">IQR</div><div class="val">${fmt(Q3-Q1,2)}</div></div>
+    </div>
+    <div class="sub-note">The 5% trimmed mean drops the top and bottom 5% of cases, so comparing it with the ordinary mean shows how much the extremes are pulling the average. For skewness, kurtosis and the shape of the distribution, see the <strong>Histogram</strong> tab.</div>
+    ${exNote}${missing>0?`<div class="missing-note">${missing} missing value(s) excluded (pairwise deletion).</div>`:''}`;
+  } else {
+    const vals=getVals(col);const missing=allRows-vals.length-nExcluded;
+    const freq={};vals.forEach(v=>{freq[v]=(freq[v]||0)+1});
+    const total=vals.length;
+    const entries=catSort(Object.keys(freq)).map(k=>[k,freq[k]]);
+    el.innerHTML=`<div class="card"><h3>Frequency table: ${esc(col)}</h3>
+      <table><thead><tr><th>Category</th><th style="text-align:right">Frequency</th><th style="text-align:right">Percent</th></tr></thead>
+      <tbody>${entries.map(([k,v])=>`<tr><td>${esc(k)}</td><td style="text-align:right">${v}</td><td style="text-align:right">${(v/total*100).toFixed(1)}%</td></tr>`).join('')}</tbody>
+      <tfoot><tr class="tfoot-row"><td>Total (valid)</td><td style="text-align:right">${total}</td><td style="text-align:right">100.0%</td></tr></tfoot>
+      </table>${exNote}${missing>0?`<div class="missing-note" style="margin-top:10px">${missing} missing value(s) not shown. Percentages based on valid cases only.</div>`:''}
+    </div>`;
+  }
+}
+
+function runTTest(){
+  if(!DATA.length){document.getElementById('tt-results').innerHTML=noData();return}
+  const el=document.getElementById('tt-results');
+  const grpCol=pickVar('tt-group'),varCol=pickVar('tt-var');
+  if(grpCol===null||!grpCol){el.innerHTML=badVar('tt-group','grouping variable with exactly 2 categories');return}
+  if(varCol===null||!varCol){el.innerHTML=badVar('tt-var','numeric variable');return}
+  const groups={};DATA.forEach(r=>{const g=useVal(r,grpCol),v=useNum(r,varCol);if(g!==null&&!isNaN(v)){if(!groups[g])groups[g]=[];groups[g].push(v)}});
+  const keys=catSort(Object.keys(groups));
+  if(keys.length!==2){el.innerHTML=noVars(`Expected 2 groups but found ${keys.length}.`);return}
+  const g1=groups[keys[0]],g2=groups[keys[1]];
+  const m1=avg(g1),m2=avg(g2),s1=sd(g1),s2=sd(g2),n1=g1.length,n2=g2.length;
+  const se=Math.sqrt(s1**2/n1+s2**2/n2),t=(m1-m2)/se;
+  const df=(s1**2/n1+s2**2/n2)**2/((s1**2/n1)**2/(n1-1)+(s2**2/n2)**2/(n2-1));
+  const p=pFromT(t,df),sig=p<.05,dfDisp=fmt(df,2);
+  el.innerHTML=`${exclBanner([grpCol,varCol])}<div class="stat-grid">
+    <div class="stat-box"><div class="lbl">${esc(keys[0])}: mean</div><div class="val">${fmt(m1,2)}</div><div class="sub">SD=${fmt(s1,2)}, n=${n1}</div></div>
+    <div class="stat-box"><div class="lbl">${esc(keys[1])}: mean</div><div class="val">${fmt(m2,2)}</div><div class="sub">SD=${fmt(s2,2)}, n=${n2}</div></div>
+    <div class="stat-box"><div class="lbl">Difference</div><div class="val">${fmt(m1-m2,2)}</div></div>
+    <div class="stat-box"><div class="lbl">t</div><div class="val">${fmt(t,3)}</div></div>
+    <div class="stat-box"><div class="lbl">df</div><div class="val">${dfDisp}</div></div>
+    <div class="stat-box"><div class="lbl">p-value</div><div class="val ${sig?'sig':'not-sig'}">${pVal(p)}</div></div>
+  </div>
+  <div class="result-text"><strong>Result:</strong> An independent samples t-test (Welch's, equal variances not assumed) compared ${esc(varCol)} between ${esc(keys[0])} (M=${fmt(m1,2)}, SD=${fmt(s1,2)}) and ${esc(keys[1])} (M=${fmt(m2,2)}, SD=${fmt(s2,2)}). The difference was <span class="${sig?'sig':'not-sig'}">${sig?'statistically significant':'not statistically significant'}</span>, t(${dfDisp})=${fmt(t,2)}, p${pRep(p)}.</div>`;
+}
+
+function runANOVA(){
+  if(!DATA.length){document.getElementById('anova-results').innerHTML=noData();return}
+  const el=document.getElementById('anova-results');
+  const grpCol=pickVar('anova-group'),varCol=pickVar('anova-var');
+  if(grpCol===null||!grpCol){el.innerHTML=badVar('anova-group','grouping variable with 3 or more categories');return}
+  if(varCol===null||!varCol){el.innerHTML=badVar('anova-var','numeric variable');return}
+  const groups={};DATA.forEach(r=>{const g=useVal(r,grpCol),v=useNum(r,varCol);if(g!==null&&!isNaN(v)){if(!groups[g])groups[g]=[];groups[g].push(v)}});
+  const keys=catSort(Object.keys(groups));
+  if(keys.length<3){el.innerHTML=noVars(`Only ${keys.length} groups found. ANOVA needs ≥3 groups.`);return}
+  const allV=[].concat(...Object.values(groups));const gMean=avg(allV),N=allV.length,k=keys.length;
+  let ssB=0,ssW=0;keys.forEach(g=>{const gm=avg(groups[g]);ssB+=groups[g].length*(gm-gMean)**2;groups[g].forEach(v=>ssW+=(v-gm)**2)});
+  const dfB=k-1,dfW=N-k,msB=ssB/dfB,msW=ssW/dfW,F=msB/msW,p=fPval(F,dfB,dfW),sig=p<.05,eta2=ssB/(ssB+ssW);
+  el.innerHTML=`${exclBanner([grpCol,varCol])}<div class="card"><h3>Group means</h3><table><thead><tr><th>Group</th><th>n</th><th>Mean</th><th>SD</th></tr></thead>
+    <tbody>${keys.map(g=>`<tr><td>${esc(g)}</td><td>${groups[g].length}</td><td>${fmt(avg(groups[g]),2)}</td><td>${fmt(sd(groups[g]),2)}</td></tr>`).join('')}</tbody></table></div>
+  <div class="card"><h3>ANOVA table</h3><table><thead><tr><th>Source</th><th>SS</th><th>df</th><th>MS</th><th>F</th><th>p</th></tr></thead>
+    <tbody>
+      <tr><td>Between groups</td><td>${fmt(ssB,2)}</td><td>${dfB}</td><td>${fmt(msB,2)}</td><td>${fmt(F,2)}</td><td class="${sig?'sig':'not-sig'}">${pVal(p)}</td></tr>
+      <tr><td>Within groups</td><td>${fmt(ssW,2)}</td><td>${dfW}</td><td>${fmt(msW,2)}</td><td></td><td></td></tr>
+      <tr><td>Total</td><td>${fmt(ssB+ssW,2)}</td><td>${N-1}</td><td></td><td></td><td></td></tr>
+    </tbody></table></div>
+  <div class="result-text"><strong>Result:</strong> One-way ANOVA examining ${esc(varCol)} across ${k} groups was <span class="${sig?'sig':'not-sig'}">${sig?'statistically significant':'not statistically significant'}</span>, F(${dfB},${dfW})=${fmt(F,2)}, p${pRep(p)}, η²=${fmt(eta2,3)} (${eta2<.06?'small':eta2<.14?'medium':'large'} effect).</div>`;
+}
+
+function runCorrelation(){
+  if(!DATA.length){document.getElementById('corr-results').innerHTML=noData();return}
+  const el=document.getElementById('corr-results');
+  const xCol=pickVar('corr-x'),yCol=pickVar('corr-y');
+  if(xCol===null||!xCol){el.innerHTML=badVar('corr-x','numeric variable');return}
+  if(yCol===null||!yCol){el.innerHTML=badVar('corr-y','numeric variable');return}
+  if(xCol===yCol){el.innerHTML=noVars('Select two different variables.');return}
+  const pairs=DATA.map(r=>[useNum(r,xCol),useNum(r,yCol)]).filter(([a,b])=>!isNaN(a)&&!isNaN(b));
+  if(pairs.length<4){el.innerHTML=noVars('Need at least 4 complete cases.');return}
+  const xs=pairs.map(p=>p[0]),ys=pairs.map(p=>p[1]),n=xs.length,mx=avg(xs),my=avg(ys),sx=sd(xs),sy=sd(ys);
+  const cov=xs.reduce((a,x,i)=>a+(x-mx)*(ys[i]-my),0)/(n-1),r=cov/(sx*sy),t=r*Math.sqrt(n-2)/Math.sqrt(1-r**2);
+  const p=pFromT(t,n-2),sig=p<.05,str=Math.abs(r)<.1?'negligible':Math.abs(r)<.3?'weak':Math.abs(r)<.5?'moderate':Math.abs(r)<.7?'strong':'very strong';
+  el.innerHTML=`${exclBanner([xCol,yCol])}<div class="stat-grid">
+    <div class="stat-box"><div class="lbl">Pearson r</div><div class="val">${fmt(r,3)}</div></div>
+    <div class="stat-box"><div class="lbl">r²</div><div class="val">${fmt(r**2,3)}</div></div>
+    <div class="stat-box"><div class="lbl">t</div><div class="val">${fmt(t,3)}</div></div>
+    <div class="stat-box"><div class="lbl">df</div><div class="val">${n-2}</div></div>
+    <div class="stat-box"><div class="lbl">p-value</div><div class="val ${sig?'sig':'not-sig'}">${pVal(p)}</div></div>
+    <div class="stat-box"><div class="lbl">N</div><div class="val">${n}</div></div>
+  </div>
+  <div class="result-text"><strong>Result:</strong> There was a ${str} ${r>=0?'positive':'negative'} correlation between ${esc(xCol)} and ${esc(yCol)}, r(${n-2})=${fmt(r,3)}, p${pRep(p)}. This was <span class="${sig?'sig':'not-sig'}">${sig?'statistically significant':'not statistically significant'}</span>. ${esc(xCol)} accounts for ${fmt(r**2*100,1)}% of variance in ${esc(yCol)}.</div>`;
+}
+
+// Percentage shown beneath each count, based on whichever total the student picked.
+function chiPctCell(count,rowTotal,colTotal,grandTotal){
+  if(chiPct==='none')return '';
+  const base=chiPct==='row'?rowTotal:chiPct==='col'?colTotal:grandTotal;
+  if(!base)return '';
+  return `<span class="pct-cell">${(count/base*100).toFixed(1)}%</span>`;
+}
+
+function runChiSquare(){
+  if(!DATA.length){document.getElementById('chi-results').innerHTML=noData();return}
+  const el=document.getElementById('chi-results');
+  const rowCol=pickVar('chi-row'),colCol=pickVar('chi-col');
+  if(rowCol===null||!rowCol){el.innerHTML=badVar('chi-row','categorical variable');return}
+  if(colCol===null||!colCol){el.innerHTML=badVar('chi-col','categorical variable');return}
+  if(rowCol===colCol){el.innerHTML=noVars('Choose two different variables.');return}
+  let rowVals=catSort(new Set(DATA.map(r=>useVal(r,rowCol)).filter(v=>v!==null)));
+  let colVals=catSort(new Set(DATA.map(r=>useVal(r,colCol)).filter(v=>v!==null)));
+  if(rowVals.length<2||colVals.length<2){el.innerHTML=noVars('Each variable needs at least 2 categories.');return}
+  const obs={};rowVals.forEach(rv=>{obs[rv]={};colVals.forEach(cv=>obs[rv][cv]=0)});
+  const valid=DATA.filter(r=>useVal(r,rowCol)!==null&&useVal(r,colCol)!==null);
+  valid.forEach(r=>obs[r[rowCol]][r[colCol]]++);
+  let rowTot={},colTot={};
+  rowVals.forEach(rv=>rowTot[rv]=colVals.reduce((a,cv)=>a+obs[rv][cv],0));
+  colVals.forEach(cv=>colTot[cv]=rowVals.reduce((a,rv)=>a+obs[rv][cv],0));
+  // A category with no cases once both variables are present contributes nothing to
+  // chi-square but would still inflate df, making p too large. Drop empty rows/columns.
+  const droppedCats=rowVals.filter(rv=>!rowTot[rv]).concat(colVals.filter(cv=>!colTot[cv]));
+  rowVals=rowVals.filter(rv=>rowTot[rv]>0);colVals=colVals.filter(cv=>colTot[cv]>0);
+  if(rowVals.length<2||colVals.length<2){el.innerHTML=noVars('After removing empty categories, one of these variables has fewer than 2 categories left.');return}
+  const N=valid.length;let chi=0,lowExp=0,cells=0;
+  rowVals.forEach(rv=>colVals.forEach(cv=>{const exp=rowTot[rv]*colTot[cv]/N;cells++;if(exp<5)lowExp++;if(exp>0)chi+=(obs[rv][cv]-exp)**2/exp}));
+  const df=(rowVals.length-1)*(colVals.length-1),p=chiPval(chi,df),sig=p<.05,V=Math.sqrt(chi/(N*Math.min(rowVals.length-1,colVals.length-1)));
+  const missingRows=DATA.length-valid.length;
+  const emptyNote=droppedCats.length?`<div class="missing-note">${droppedCats.length} categor${droppedCats.length===1?'y':'ies'} had no cases once both variables were present and ${droppedCats.length===1?'was':'were'} removed from the table and the degrees of freedom: ${droppedCats.map(c=>esc(c)).join(', ')}.</div>`:'';
+  el.innerHTML=`${exclBanner([rowCol,colCol])}${emptyNote}${lowExp>0?`<div class="warn-banner">${lowExp} of ${cells} cells have expected count &lt; 5.</div>`:''}${missingRows>0?`<div class="missing-note">${missingRows} row(s) excluded due to missing data.</div>`:''}
+  <div class="card"><h3>Observed frequencies${chiPct==='none'?'':chiPct==='row'?' &mdash; with row percentages':chiPct==='col'?' &mdash; with column percentages':' &mdash; with percentages of the whole table'}</h3><div style="overflow-x:auto"><table>
+    <thead><tr><th>${esc(rowCol)} / ${esc(colCol)}</th>${colVals.map(cv=>`<th>${esc(cv)}</th>`).join('')}<th>Total</th></tr></thead>
+    <tbody>${rowVals.map(rv=>`<tr><td class="rowlabel">${esc(rv)}</td>${colVals.map(cv=>
+        `<td>${obs[rv][cv]}${chiPctCell(obs[rv][cv],rowTot[rv],colTot[cv],N)}</td>`).join('')}<td>${rowTot[rv]}${chiPctCell(rowTot[rv],rowTot[rv],N,N)}</td></tr>`).join('')}</tbody>
+    <tfoot><tr class="tfoot-row"><td>Total</td>${colVals.map(cv=>`<td>${colTot[cv]}${chiPctCell(colTot[cv],N,colTot[cv],N)}</td>`).join('')}<td>${N}${chiPct==='none'?'':'<span class="pct-cell">100.0%</span>'}</td></tr></tfoot>
+  </table></div></div>
+  <div class="stat-grid">
+    <div class="stat-box"><div class="lbl">χ²</div><div class="val">${fmt(chi,3)}</div></div>
+    <div class="stat-box"><div class="lbl">df</div><div class="val">${df}</div></div>
+    <div class="stat-box"><div class="lbl">p-value</div><div class="val ${sig?'sig':'not-sig'}">${pVal(p)}</div></div>
+    <div class="stat-box"><div class="lbl">Cramér's V</div><div class="val">${fmt(V,3)}</div></div>
+    <div class="stat-box"><div class="lbl">N</div><div class="val">${N}</div></div>
+  </div>
+  <div class="result-text"><strong>Result:</strong> The association between ${esc(rowCol)} and ${esc(colCol)} was <span class="${sig?'sig':'not-sig'}">${sig?'statistically significant':'not statistically significant'}</span>, χ²(${df}, N=${N})=${fmt(chi,2)}, p${pRep(p)}, Cramér's V=${fmt(V,3)} (${V<.1?'small':V<.3?'medium':'large'} effect).</div>`;
+}
+
+// A column counts as "numeric-like" when every value it holds begins with a number,
+// so "1 Married," and "2 Separated," can be read as 1 and 2 on request.
+const NUMLIKE={};
+function numericLike(col){
+  if(NUMLIKE[col]!==undefined)return NUMLIKE[col];
+  const vals=DATA.map(r=>r[col]).filter(v=>!isMissing(v));
+  return NUMLIKE[col]=vals.length>0&&vals.every(v=>!isNaN(leadingNumber(v)));
+}
+function numericLikeCols(){return HEADERS.filter(h=>TYPES[h]==='numeric'||numericLike(h))}
+
+function regMode(id){
+  const sel=document.getElementById('regmode-'+id);
+  return sel?sel.value:'dummy';
+}
+// Show a "treat as" chooser only for slots currently holding a categorical variable.
+function updateRegModes(){
+  [['reg-x1'],['reg-c1'],['reg-c2']].forEach(([id])=>{
+    const box=document.getElementById('mode-'+id),el=document.getElementById(id);
+    if(!box||!el)return;
+    const col=el.value.trim();
+    const isCat=col&&HEADERS.includes(col)&&TYPES[col]!=='numeric';
+    box.style.display=isCat?'flex':'none';
+    const sel=document.getElementById('regmode-'+id);
+    if(sel){
+      const opt=sel.querySelector('option[value="numeric"]');
+      // offer the numeric reading only when the codes actually parse as numbers
+      if(opt)opt.disabled=!(col&&numericLike(col));
+      if(opt&&opt.disabled&&sel.value==='numeric')sel.value='dummy';
+    }
+  });
+}
+function runRegressionIfShown(){
+  if(document.getElementById('reg-results').innerHTML.trim())runRegression();
+}
+
+function runRegression(){
+  if(!DATA.length){document.getElementById('reg-results').innerHTML=noData();return}
+  const el=document.getElementById('reg-results');
+  const yCol=pickVar('reg-y'),x1Col=pickVar('reg-x1'),c1Col=pickVar('reg-c1'),c2Col=pickVar('reg-c2');
+  if(yCol===null||!yCol){el.innerHTML=badVar('reg-y','numeric outcome variable');return}
+  if(x1Col===null||!x1Col){el.innerHTML=badVar('reg-x1','predictor');return}
+  if(c1Col===null){el.innerHTML=badVar('reg-c1','control variable');return}
+  if(c2Col===null){el.innerHTML=badVar('reg-c2','control variable');return}
+  const chosen=[x1Col,c1Col,c2Col].filter(Boolean);
+  if(new Set(chosen).size<chosen.length||chosen.includes(yCol)){
+    el.innerHTML=noVars('Each variable can be used only once, and the outcome cannot also be a predictor.');return}
+  if(!numericLike(yCol)&&TYPES[yCol]!=='numeric'){
+    el.innerHTML=noVars(`${esc(yCol)} cannot be used as an outcome because its values are not numbers.`);return}
+
+  // Decide how each predictor enters the model.
+  const specs=chosen.map(col=>{
+    const slot=col===x1Col?'reg-x1':col===c1Col?'reg-c1':'reg-c2';
+    if(TYPES[col]==='numeric')return{col:col,kind:'num'};
+    if(regMode(slot)==='numeric'&&numericLike(col))return{col:col,kind:'num',coerced:true};
+    return{col:col,kind:'cat'};
+  });
+
+  // Complete cases: every variable in the model must be present and usable.
+  const valid=DATA.filter(r=>{
+    if(isNaN(useNum(r,yCol)))return false;
+    return specs.every(sp=>sp.kind==='num'?!isNaN(useNum(r,sp.col)):useVal(r,sp.col)!==null);
+  });
+  if(!valid.length){el.innerHTML=noVars('No complete cases for this combination of variables.');return}
+
+  // Dummy coding: k categories become k-1 indicators against a reference category.
+  specs.forEach(sp=>{
+    if(sp.kind!=='cat')return;
+    sp.levels=catSort(new Set(valid.map(r=>useVal(r,sp.col))));
+    sp.ref=sp.levels[0];
+  });
+  const tooMany=specs.find(sp=>sp.kind==='cat'&&sp.levels.length>15);
+  if(tooMany){el.innerHTML=noVars(`${esc(tooMany.col)} has ${tooMany.levels.length} categories, which is too many to dummy-code here. Exclude some values on the Descriptive stats tab, or treat it as numbers.`);return}
+  const degenerate=specs.find(sp=>sp.kind==='cat'&&sp.levels.length<2);
+  if(degenerate){el.innerHTML=noVars(`${esc(degenerate.col)} has only one category among the complete cases, so it cannot be used as a predictor.`);return}
+
+  // Column names, in the order they enter the design matrix.
+  const termNames=['Intercept'];
+  specs.forEach(sp=>{
+    if(sp.kind==='num')termNames.push(sp.col+(sp.coerced?' (code numbers)':''));
+    else sp.levels.slice(1).forEach(lv=>termNames.push(`${sp.col} = ${lv}`));
+  });
+
+  const n=valid.length,k=termNames.length-1;
+  if(n<k+2){el.innerHTML=noVars(`Only ${n} complete case(s) for ${k} predictor term(s) — not enough to fit this model.`);return}
+
+  const Y=valid.map(r=>useNum(r,yCol));
+  const X=valid.map(r=>{
+    const row=[1];
+    specs.forEach(sp=>{
+      if(sp.kind==='num')row.push(useNum(r,sp.col));
+      else{const v=useVal(r,sp.col);sp.levels.slice(1).forEach(lv=>row.push(v===lv?1:0))}
+    });
+    return row;
+  });
+
+  function mMul(A,B){return A.map(row=>B[0].map((_,j)=>row.reduce((s,v,i)=>s+v*B[i][j],0)))}
+  function mT(M){return M[0].map((_,j)=>M.map(r=>r[j]))}
+  function mInv(M){const n2=M.length,aug=M.map((r,i)=>[...r,...Array(n2).fill(0).map((_,j)=>i===j?1:0)]);for(let c=0;c<n2;c++){let mx=c;for(let r=c+1;r<n2;r++)if(Math.abs(aug[r][c])>Math.abs(aug[mx][c]))mx=r;[aug[c],aug[mx]]=[aug[mx],aug[c]];const piv=aug[c][c];if(Math.abs(piv)<1e-12)return null;for(let j=0;j<2*n2;j++)aug[c][j]/=piv;for(let r=0;r<n2;r++)if(r!==c){const f=aug[r][c];for(let j=0;j<2*n2;j++)aug[r][j]-=f*aug[c][j]}}return aug.map(r=>r.slice(n2))}
+
+  const Xt=mT(X),inv=mInv(mMul(Xt,X));
+  if(!inv){el.innerHTML=noVars('These predictors are redundant with one another (perfect multicollinearity), so the model cannot be estimated. Try removing one, or check whether two variables encode the same thing.');return}
+  const XtY=Xt.map(row=>row.reduce((s,v,i)=>s+v*Y[i],0));
+  const betas=inv.map(row=>row.reduce((s,v,i)=>s+v*XtY[i],0));
+  const yHat=X.map(row=>row.reduce((s,v,i)=>s+v*betas[i],0));
+  const yM=avg(Y),ssTot=Y.reduce((a,y)=>a+(y-yM)**2,0),ssRes=Y.reduce((a,y,i)=>a+(y-yHat[i])**2,0);
+  if(!(ssTot>0)){el.innerHTML=noVars(`${esc(yCol)} does not vary among the complete cases, so there is nothing to predict.`);return}
+  const R2=1-ssRes/ssTot,adjR2=1-(1-R2)*(n-1)/(n-k-1),msRes=ssRes/(n-k-1);
+  const seCoef=inv.map((_,i)=>Math.sqrt(inv[i][i]*msRes)),tStats=betas.map((b,i)=>b/seCoef[i]),pVals=tStats.map(t=>pFromT(t,n-k-1));
+  const tc=tCrit(n-k-1,.95);
+  const ciLo=betas.map((b,i)=>b-tc*seCoef[i]),ciHi=betas.map((b,i)=>b+tc*seCoef[i]);
+  const Fstat=(R2/k)/((1-R2)/(n-k-1)),pF=fPval(Fstat,k,n-k-1),missingRows=DATA.length-n;
+
+  const refNote=specs.filter(sp=>sp.kind==='cat').map(sp=>
+    `<strong>${esc(sp.col)}</strong> was dummy-coded into ${sp.levels.length-1} term(s); each coefficient compares that category with the reference category <strong>${esc(sp.ref)}</strong>`).join('. ');
+  const coercedNote=specs.filter(sp=>sp.coerced).map(sp=>
+    `<strong>${esc(sp.col)}</strong> is being read as numbers using its leading code values`).join('. ');
+
+  el.innerHTML=`${exclBanner([yCol].concat(chosen))}${missingRows>0?`<div class="missing-note">${missingRows} row(s) excluded due to missing or excluded data.</div>`:''}
+  <div class="stat-grid">
+    <div class="stat-box"><div class="lbl">R²</div><div class="val">${fmt(R2,3)}</div></div>
+    <div class="stat-box"><div class="lbl">Adj. R²</div><div class="val">${fmt(adjR2,3)}</div></div>
+    <div class="stat-box"><div class="lbl">F</div><div class="val">${fmt(Fstat,2)}</div></div>
+    <div class="stat-box"><div class="lbl">Model p</div><div class="val ${pF<.05?'sig':'not-sig'}">${pVal(pF)}</div></div>
+    <div class="stat-box"><div class="lbl">Predictor terms</div><div class="val">${k}</div></div>
+    <div class="stat-box"><div class="lbl">N</div><div class="val">${n}</div></div>
+  </div>
+  <div class="card"><h3>Coefficients</h3><div style="overflow-x:auto"><table><thead><tr><th>Variable</th><th>B</th><th>SE</th><th>t</th><th>p</th><th>95% CI</th><th></th></tr></thead>
+    <tbody>${termNames.map((nm,i)=>`<tr><td class="rowlabel">${esc(nm)}</td><td>${fmt(betas[i],3)}</td><td>${fmt(seCoef[i],3)}</td><td>${fmt(tStats[i],3)}</td><td class="${i>0&&pVals[i]<.05?'sig':'not-sig'}">${pVal(pVals[i])}</td><td>${fmt(ciLo[i],3)} to ${fmt(ciHi[i],3)}</td><td>${i===0?'':pVals[i]<.001?'***':pVals[i]<.01?'**':pVals[i]<.05?'*':''}</td></tr>`).join('')}</tbody>
+  </table></div><div class="sub-note">* p&lt;.05 &nbsp; ** p&lt;.01 &nbsp; *** p&lt;.001 &nbsp;&middot;&nbsp; 95% confidence intervals use t(${n-k-1}) = ${fmt(tc,3)}; an interval that does not contain 0 corresponds to p &lt; .05.${refNote?`<br>${refNote}.`:''}${coercedNote?`<br>${coercedNote}.`:''}</div></div>
+  <div class="result-text"><strong>Result:</strong> The model predicted ${esc(yCol)}, F(${k},${n-k-1})=${fmt(Fstat,2)}, p${pRep(pF)}, R²=${fmt(R2,3)} (${fmt(R2*100,1)}% of variance explained).
+  ${specs.map(sp=>{
+    if(sp.kind==='num'){
+      const i=termNames.indexOf(sp.col+(sp.coerced?' (code numbers)':''));
+      return `${esc(sp.col)} was ${pVals[i]<.05?'a significant':'a non-significant'} predictor (B=${fmt(betas[i],3)}, 95% CI [${fmt(ciLo[i],3)}, ${fmt(ciHi[i],3)}], p${pRep(pVals[i])}).`;
+    }
+    const sigLevels=sp.levels.slice(1).filter(lv=>pVals[termNames.indexOf(`${sp.col} = ${lv}`)]<.05);
+    return `For ${esc(sp.col)} (reference: ${esc(sp.ref)}), ${sigLevels.length?`${sigLevels.length} of ${sp.levels.length-1} categories differed significantly from the reference`:`no category differed significantly from the reference`}.`;
+  }).join(' ')}</div>`;
+}
+
+function drawBoxPlot(){
+  if(!DATA.length){document.getElementById('box-results').innerHTML=noData();return}
+  const varCol=pickVar('box-var'),grpCol=pickVar('box-group');
+  if(varCol===null||!varCol){document.getElementById('box-results').innerHTML=badVar('box-var','numeric variable');return}
+  if(grpCol===null){document.getElementById('box-results').innerHTML=badVar('box-group','categorical variable');return}
+  const customX=document.getElementById('box-xlabel').value.trim(),customY=document.getElementById('box-ylabel').value.trim(),customT=document.getElementById('box-title').value.trim();
+  const el=document.getElementById('box-results');
+  if(!varCol){el.innerHTML=noVars('No numeric variable selected.');return}
+  let groups={};
+  if(grpCol){DATA.forEach(r=>{const g=useVal(r,grpCol),v=useNum(r,varCol);if(g!==null&&!isNaN(v)){if(!groups[g])groups[g]=[];groups[g].push(v)}})}
+  else{groups={[varCol]:getNumVals(varCol)}}
+  const labels=catSort(Object.keys(groups)).filter(k=>groups[k].length>0);
+  if(!labels.length){el.innerHTML=noVars('No valid data found.');return}
+  const title=customT||(grpCol?`${varCol} by ${grpCol}`:varCol),xLabel=customX||(grpCol||''),yLabel=customY||varCol;
+  el.innerHTML=`${exclBanner([varCol,grpCol])}<div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+      <h3>${esc(title)}</h3>
+      <button class="sm" onclick="exportCanvas('boxCanvas','box_plot')">&#11015; Export PNG</button>
+    </div>
+    <canvas id="boxCanvas" role="img" aria-label="Box plot of ${esc(varCol)}"></canvas>
+  </div>
+  <div class="card"><h3>Five-number summary${grpCol?` by ${esc(grpCol)}`:''}</h3>
+    <div style="overflow-x:auto"><table>
+      <thead><tr><th>${grpCol?esc(grpCol):'Variable'}</th><th>n</th><th>Min</th><th>Q1</th>
+        <th class="median-cell">Median</th><th>Q3</th><th>Max</th><th>Range</th><th>IQR</th></tr></thead>
+      <tbody>${labels.map(l=>{
+        const v=groups[l],sv=[...v].sort((a,b)=>a-b);
+        const q1v=q1f(v),q3v=q3f(v),mn=sv[0],mx=sv[sv.length-1];
+        return `<tr><td class="rowlabel">${esc(l)}</td><td>${v.length}</td><td>${fmt(mn,2)}</td><td>${fmt(q1v,2)}</td>`+
+               `<td class="median-cell">${fmt(med(v),2)}</td><td>${fmt(q3v,2)}</td><td>${fmt(mx,2)}</td>`+
+               `<td>${fmt(mx-mn,2)}</td><td>${fmt(q3v-q1v,2)}</td></tr>`;
+      }).join('')}</tbody>
+    </table></div>
+    <div class="sub-note">The box spans Q1 to Q3, so its height is the IQR; the line inside is the median. Whiskers reach the most extreme values within 1.5 &times; IQR of the box, and anything beyond that is plotted as an outlier.</div>
+  </div>`;
+  const canvas=document.getElementById('boxCanvas');
+  const CW=canvas.parentElement.clientWidth-40,CH=430;
+  canvas.width=CW;canvas.height=CH;
+  const ctx=canvas.getContext('2d');
+  const pad={l:60,r:20,t:10,b:55},plotW=CW-pad.l-pad.r,plotH=CH-pad.t-pad.b;
+  const allV=[].concat(...labels.map(l=>groups[l]));
+  const minV=Math.min(...allV),maxV=Math.max(...allV),rng=maxV-minV||1;
+  const toY=v=>pad.t+plotH-((v-minV)/rng)*plotH;
+  ctx.fillStyle='#ffffff';ctx.fillRect(0,0,CW,CH);
+  ctx.strokeStyle='#e0e0e0';ctx.lineWidth=0.5;
+  for(let i=0;i<=5;i++){
+    const y=pad.t+(plotH/5)*i;ctx.beginPath();ctx.moveTo(pad.l,y);ctx.lineTo(CW-pad.r,y);ctx.stroke();
+    ctx.fillStyle='#56636b';ctx.font='13px sans-serif';ctx.textAlign='right';ctx.fillText((maxV-(rng*i/5)).toFixed(1),pad.l-6,y+4);
+  }
+  ctx.save();ctx.translate(13,pad.t+plotH/2);ctx.rotate(-Math.PI/2);ctx.fillStyle='#56636b';ctx.font='14px sans-serif';ctx.textAlign='center';ctx.fillText(yLabel,0,0);ctx.restore();
+  const bw=Math.min(55,plotW/labels.length*0.55);
+  labels.forEach((lbl,i)=>{
+    const vals=[...groups[lbl]].sort((a,b)=>a-b);
+    const q1v=q1f(vals),q3v=q3f(vals),mdv=med(vals),iqr=q3v-q1v;
+    const lo=Math.max(vals[0],q1v-1.5*iqr),hi=Math.min(vals[vals.length-1],q3v+1.5*iqr);
+    const cx=pad.l+(i+0.5)*(plotW/labels.length),y1=toY(q1v),y3=toY(q3v);
+    ctx.fillStyle=COLORS[i%COLORS.length]+'33';ctx.strokeStyle=COLORS[i%COLORS.length];ctx.lineWidth=1.5;
+    ctx.fillRect(cx-bw/2,y3,bw,y1-y3);ctx.strokeRect(cx-bw/2,y3,bw,y1-y3);
+    ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(cx-bw/2,toY(mdv));ctx.lineTo(cx+bw/2,toY(mdv));ctx.stroke();
+    ctx.lineWidth=1;ctx.setLineDash([3,3]);
+    ctx.beginPath();ctx.moveTo(cx,toY(lo));ctx.lineTo(cx,y1);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(cx,y3);ctx.lineTo(cx,toY(hi));ctx.stroke();
+    ctx.setLineDash([]);
+    [lo,hi].forEach(w=>{ctx.beginPath();ctx.moveTo(cx-bw/4,toY(w));ctx.lineTo(cx+bw/4,toY(w));ctx.stroke()});
+    ctx.fillStyle='#24323a';ctx.font='14px sans-serif';ctx.textAlign='center';
+    ctx.fillText(lbl.length>14?lbl.slice(0,13)+'…':lbl,cx,CH-pad.b+18);
+  });
+  if(xLabel){ctx.fillStyle='#56636b';ctx.font='14px sans-serif';ctx.textAlign='center';ctx.fillText(xLabel,pad.l+plotW/2,CH-4)}
+}
+
+function drawBarPlot(){
+  if(!DATA.length){document.getElementById('bar-results').innerHTML=noData();return}
+  const catCol=pickVar('bar-cat'),numCol=pickVar('bar-num');
+  if(catCol===null||!catCol){document.getElementById('bar-results').innerHTML=badVar('bar-cat','categorical variable');return}
+  if(numCol===null){document.getElementById('bar-results').innerHTML=badVar('bar-num','numeric variable');return}
+  const customX=document.getElementById('bar-xlabel').value.trim(),customY=document.getElementById('bar-ylabel').value.trim(),customT=document.getElementById('bar-title').value.trim();
+  const showLabels=document.getElementById('bar-labels-chk').checked;
+  const el=document.getElementById('bar-results');
+  if(!catCol){el.innerHTML=noVars('No categorical variable selected.');return}
+  if(barMode==='mean'&&!numCol){el.innerHTML=noVars('Select a numeric variable for group means.');return}
+  if(barChartRef){barChartRef.destroy();barChartRef=null}
+  const groups={};
+  DATA.forEach(r=>{const g=useVal(r,catCol);if(g===null)return;if(!groups[g])groups[g]=[];if(barMode==='mean'){const v=useNum(r,numCol);if(!isNaN(v))groups[g].push(v)}else groups[g].push(1)});
+  const sortedLabels=catSort(Object.keys(groups)),total=sortedLabels.reduce((s,l)=>s+groups[l].length,0);
+  let values,yAxisLabel,titleStr;
+  if(barMode==='freq'){values=sortedLabels.map(l=>groups[l].length);yAxisLabel=customY||'Frequency';titleStr=customT||`Frequency of ${catCol}`}
+  else if(barMode==='pct'){values=sortedLabels.map(l=>parseFloat((groups[l].length/total*100).toFixed(1)));yAxisLabel=customY||'Percentage (%)';titleStr=customT||`Percentage of ${catCol}`}
+  else{values=sortedLabels.map(l=>groups[l].length?parseFloat(avg(groups[l]).toFixed(2)):0);yAxisLabel=customY||`Mean ${numCol}`;titleStr=customT||`Mean ${numCol} by ${catCol}`}
+  const xAxisLabel=customX||catCol;
+  el.innerHTML=`${exclBanner([catCol,numCol])}<div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+      <h3>${esc(titleStr)}</h3>
+      <button class="sm" onclick="exportChartJS(barChartRef,'bar_plot')">&#11015; Export PNG</button>
+    </div>
+    <div style="position:relative;height:430px"><canvas id="barCanvas" role="img" aria-label="Bar chart of ${esc(catCol)}"></canvas></div>
+  </div>`;
+  const ctx=document.getElementById('barCanvas').getContext('2d');
+  barChartRef=new Chart(ctx,{
+    type:'bar',
+    data:{labels:sortedLabels,datasets:[{data:values,backgroundColor:sortedLabels.map((_,i)=>COLORS[i%COLORS.length]+'bb'),borderColor:sortedLabels.map((_,i)=>COLORS[i%COLORS.length]),borderWidth:1.5}]},
+    options:{
+      responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx2=>{const v=ctx2.parsed.y;return barMode==='pct'?v.toFixed(1)+'%':barMode==='freq'?v+' cases':v.toFixed(2)}}}},
+      scales:{x:{title:{display:!!xAxisLabel,text:xAxisLabel}},y:{beginAtZero:true,title:{display:true,text:yAxisLabel}}},
+      animation:{onComplete:function(){
+        if(!showLabels)return;
+        const chart=this,ctx2=chart.ctx;
+        ctx2.save();ctx2.font='bold 14px sans-serif';ctx2.textAlign='center';ctx2.textBaseline='bottom';ctx2.fillStyle='#24323a';
+        chart.data.datasets[0].data.forEach((val,i)=>{
+          const meta=chart.getDatasetMeta(0),bar=meta.data[i];
+          const label=barMode==='pct'?val.toFixed(1)+'%':barMode==='freq'?val:val.toFixed(2);
+          ctx2.fillText(label,bar.x,bar.y-4);
+        });
+        ctx2.restore();
+      }}
+    }
+  });
+}
+
+function drawMosaic(){
+  if(!DATA.length){document.getElementById('mos-results').innerHTML=noData();return}
+  const rowCol=pickVar('mos-row'),colCol=pickVar('mos-col');
+  if(rowCol===null||!rowCol){document.getElementById('mos-results').innerHTML=badVar('mos-row','categorical variable');return}
+  if(colCol===null||!colCol){document.getElementById('mos-results').innerHTML=badVar('mos-col','categorical variable');return}
+  const customX=document.getElementById('mos-xlabel').value.trim(),customY=document.getElementById('mos-ylabel').value.trim(),customT=document.getElementById('mos-title').value.trim();
+  const el=document.getElementById('mos-results');
+  if(!rowCol||!colCol||rowCol===colCol){el.innerHTML=noVars('Select two different categorical variables.');return}
+  const rowVals=catSort(new Set(DATA.map(r=>useVal(r,rowCol)).filter(v=>v!==null)));
+  const colVals=catSort(new Set(DATA.map(r=>useVal(r,colCol)).filter(v=>v!==null)));
+  if(rowVals.length<2||colVals.length<2){el.innerHTML=noVars('Each variable needs at least 2 categories.');return}
+  const title=customT||`${rowCol} × ${colCol}`,xLabel=customX||rowCol,yLabel=customY||colCol;
+  el.innerHTML=`${exclBanner([rowCol,colCol])}<div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+      <h3>${esc(title)}</h3>
+      <button class="sm" onclick="exportCanvas('mosCanvas','mosaic_plot')">&#11015; Export PNG</button>
+    </div>
+    <canvas id="mosCanvas" role="img" aria-label="Mosaic plot of ${esc(rowCol)} by ${esc(colCol)}"></canvas>
+    <div id="mos-legend" style="display:flex;flex-wrap:wrap;gap:10px;margin-top:10px;font-size:12px;color:#56636b"></div>
+  </div>`;
+  const counts={};rowVals.forEach(rv=>{counts[rv]={};colVals.forEach(cv=>counts[rv][cv]=0)});
+  DATA.forEach(r=>{if(useVal(r,rowCol)!==null&&useVal(r,colCol)!==null)counts[r[rowCol]][r[colCol]]++});
+  const rowTot={};rowVals.forEach(rv=>rowTot[rv]=colVals.reduce((a,cv)=>a+counts[rv][cv],0));
+  const N=Object.values(rowTot).reduce((a,b)=>a+b,0);
+  const canvas=document.getElementById('mosCanvas');
+  const dpr=window.devicePixelRatio||1,CW=canvas.parentElement.clientWidth-40,CH=440;
+  canvas.width=CW*dpr;canvas.height=CH*dpr;canvas.style.width=CW+'px';canvas.style.height=CH+'px';
+  const ctx=canvas.getContext('2d');ctx.scale(dpr,dpr);
+  const pad={l:36,r:20,t:10,b:40},plotW=CW-pad.l-pad.r,plotH=CH-pad.t-pad.b;
+  ctx.fillStyle='#ffffff';ctx.fillRect(0,0,CW,CH);
+  let x=pad.l;
+  rowVals.forEach((rv)=>{
+    if(!rowTot[rv])return;
+    const colW=(rowTot[rv]/N)*plotW;let y=pad.t;
+    colVals.forEach((cv,ci)=>{
+      const colH=(counts[rv][cv]/rowTot[rv])*plotH;
+      ctx.fillStyle=COLORS[ci%COLORS.length]+'aa';ctx.strokeStyle='white';ctx.lineWidth=1.5;
+      ctx.fillRect(x+1,y+1,colW-2,colH-2);ctx.strokeRect(x+1,y+1,colW-2,colH-2);
+      if(colH>18&&colW>30){ctx.fillStyle='#fff';ctx.font='bold 11px sans-serif';ctx.textAlign='center';ctx.fillText(((counts[rv][cv]/N)*100).toFixed(1)+'%',x+colW/2,y+colH/2+4)}
+      y+=colH;
+    });
+    ctx.fillStyle='#56636b';ctx.font='13px sans-serif';ctx.textAlign='center';
+    ctx.fillText(rv.length>12?rv.slice(0,11)+'…':rv,x+colW/2,CH-pad.b+16);
+    x+=colW;
+  });
+  if(xLabel){ctx.fillStyle='#56636b';ctx.font='14px sans-serif';ctx.textAlign='center';ctx.fillText(xLabel,pad.l+plotW/2,CH-4)}
+  if(yLabel){ctx.save();ctx.translate(12,pad.t+plotH/2);ctx.rotate(-Math.PI/2);ctx.fillStyle='#56636b';ctx.font='14px sans-serif';ctx.textAlign='center';ctx.fillText(yLabel,0,0);ctx.restore()}
+  document.getElementById('mos-legend').innerHTML=colVals.map((cv,i)=>`<span style="display:flex;align-items:center;gap:4px"><span style="width:10px;height:10px;border-radius:2px;background:${COLORS[i%COLORS.length]};display:inline-block"></span>${esc(cv)}</span>`).join('');
+}
+</script>
+</body>
+</html>
